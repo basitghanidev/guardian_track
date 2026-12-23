@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/images/family_safety_hero.jpg" alt="GuardianTrack Hero Illustration" width="680" />
+<img src="assets/images/family_safety_hero.png" alt="GuardianTrack — Transparent Online & Offline Family Safety Overview" width="880" />
 
 # GuardianTrack
 

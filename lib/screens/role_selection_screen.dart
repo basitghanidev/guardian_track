@@ -43,10 +43,10 @@ class RoleSelectionScreen extends StatelessWidget {
               ),
               clipBehavior: Clip.antiAlias,
               child: AspectRatio(
-                aspectRatio: isWide ? 4 / 3 : 16 / 9,
+                aspectRatio: 16 / 9,
                 child: Image.asset(
-                  'assets/images/family_safety_hero.jpg',
-                  fit: BoxFit.cover,
+                  'assets/images/family_safety_hero.png',
+                  fit: BoxFit.contain,
                   errorBuilder: (_, _, _) => const Center(
                     child: GuardianBrandMark(size: 64),
                   ),
