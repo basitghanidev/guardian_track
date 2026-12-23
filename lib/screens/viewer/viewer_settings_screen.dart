@@ -37,7 +37,7 @@ class _ViewerSettingsScreenState extends State<ViewerSettingsScreen> {
       text: active?.deviceId ?? s?.deviceId ?? '',
     );
     _nameController = TextEditingController(
-      text: active?.displayName ?? s?.childName ?? 'Family Device',
+      text: active?.displayName ?? s?.childName ?? 'Family device',
     );
     _phoneController = TextEditingController(
       text: active?.phoneNumber ?? s?.trackerPhone ?? '',
@@ -66,7 +66,7 @@ class _ViewerSettingsScreenState extends State<ViewerSettingsScreen> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Viewer settings saved.')),
+      const SnackBar(content: Text('Device settings saved')),
     );
     Navigator.pop(context);
   }
@@ -79,29 +79,27 @@ class _ViewerSettingsScreenState extends State<ViewerSettingsScreen> {
     final created = await showDialog<TrackedDeviceProfile>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add Family Device'),
+        title: const Text('Add family device'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Name (e.g., Brother’s Vivo)',
-              ),
+              decoration:
+                  const InputDecoration(labelText: 'Name (Brother Vivo)'),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.md),
             TextField(
               controller: idCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Pairing Device ID',
-              ),
+              decoration:
+                  const InputDecoration(labelText: 'Pairing device ID'),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.md),
             TextField(
               controller: phoneCtrl,
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(
-                labelText: 'Phone Number (for Offline SMS)',
+                labelText: 'Phone number for offline SMS',
               ),
             ),
           ],
@@ -119,13 +117,13 @@ class _ViewerSettingsScreenState extends State<ViewerSettingsScreen> {
                 TrackedDeviceProfile(
                   deviceId: idCtrl.text.trim(),
                   displayName: nameCtrl.text.trim().isEmpty
-                      ? 'Family Device'
+                      ? 'Family device'
                       : nameCtrl.text.trim(),
                   phoneNumber: phoneCtrl.text.trim(),
                 ),
               );
             },
-            child: const Text('Add'),
+            child: const Text('Add device'),
           ),
         ],
       ),
@@ -147,98 +145,91 @@ class _ViewerSettingsScreenState extends State<ViewerSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Viewer & Pairing Settings')),
+      appBar: AppBar(title: const Text('Pairing and settings')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Text('Active device', style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Tracked Device Name',
-                      prefixIcon: Icon(Icons.person_outline_rounded),
-                    ),
+                    decoration:
+                        const InputDecoration(labelText: 'Tracked device name'),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _deviceIdController,
                     decoration: const InputDecoration(
-                      labelText: 'Tracker Pairing Device ID',
-                      helperText: 'Copy this from Tracker Mode on the family phone.',
-                      prefixIcon: Icon(Icons.qr_code_rounded),
+                      labelText: 'Tracker pairing device ID',
+                      helperText:
+                          'Matches the ID shown in Child / Tracker Mode.',
                     ),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     decoration: const InputDecoration(
-                      labelText: 'Tracker Phone Number',
+                      labelText: 'Tracker phone number',
                       hintText: '+923001234567',
-                      helperText: 'Used when pressing "Request Offline Location (SMS)".',
-                      prefixIcon: Icon(Icons.phone_outlined),
+                      helperText: 'Used for offline SMS location requests.',
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _keywordController,
                     decoration: const InputDecoration(
-                      labelText: 'Secret Trigger Keyword',
-                      prefixIcon: Icon(Icons.key_rounded),
+                      labelText: 'Legacy SMS keyword',
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  FilledButton.icon(
+                  const SizedBox(height: AppSpacing.lg),
+                  FilledButton(
                     onPressed: _save,
-                    icon: const Icon(Icons.save_rounded),
-                    label: const Text('Save Active Device'),
+                    child: const Text('Save active device'),
                   ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
+                  const SizedBox(height: AppSpacing.sm),
+                  OutlinedButton(
                     onPressed: _showAddFamilyMemberDialog,
-                    icon: const Icon(Icons.person_add_alt_rounded),
-                    label: const Text('Add Another Family Member'),
+                    child: const Text('Add another family device'),
                   ),
-                  const SizedBox(height: 22),
-                  const Divider(),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Secure QR Pairing & Cryptography',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.x2l),
+                  Divider(height: 1, color: p.border),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('QR pairing and encryption',
+                      style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: _pairingCodeController,
                     maxLines: 2,
                     decoration: const InputDecoration(
-                      labelText: 'Paste Secure Pairing Code (guardiantrack://...)',
+                      labelText: 'Paste pairing code (guardiantrack://...)',
                       helperText:
-                          'Imports Device ID + 256-bit key and enables HMAC+TOTP SMS & E2EE.',
+                          'Imports device ID and 256-bit key, enabling signed SMS and E2EE.',
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
+                  const SizedBox(height: AppSpacing.sm),
+                  OutlinedButton(
                     onPressed: () async {
                       final ok = await widget.controller
                           .importPairingCode(_pairingCodeController.text);
                       if (ok && context.mounted) Navigator.pop(context);
                     },
-                    icon: const Icon(Icons.qr_code_scanner_rounded),
-                    label: const Text('Import Pairing Code'),
+                    child: const Text('Import pairing code'),
                   ),
+                  const SizedBox(height: AppSpacing.sm),
                   ListenableBuilder(
                     listenable: widget.controller,
                     builder: (context, _) {
@@ -247,13 +238,13 @@ class _ViewerSettingsScreenState extends State<ViewerSettingsScreen> {
                         children: [
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('Sign SMS Pings (HMAC + TOTP)'),
+                            title: const Text('Sign SMS commands (HMAC + TOTP)'),
                             value: s?.strictCryptoSms ?? false,
                             onChanged: widget.controller.setStrictCryptoSms,
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('Encrypt Alerts with AES-256-GCM'),
+                            title: const Text('Encrypt alerts with AES-256-GCM'),
                             value: s?.e2eeEnabled ?? false,
                             onChanged: widget.controller.setE2eeEnabled,
                           ),
@@ -261,54 +252,50 @@ class _ViewerSettingsScreenState extends State<ViewerSettingsScreen> {
                       );
                     },
                   ),
-                  const Divider(),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Manual SMS Import & Preview Tools',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.md),
+                  Divider(height: 1, color: p.border),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Offline SMS and preview',
+                      style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: _pasteSmsController,
                     maxLines: 2,
                     decoration: const InputDecoration(
                       labelText: 'Paste LOC:... SMS reply',
-                      hintText: 'LOC:31.520400,74.358700,82%,2026-12-21T18:00:00Z',
+                      hintText:
+                          'LOC:31.520400,74.358700,82%,2026-12-23T11:00:00Z',
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
+                  const SizedBox(height: AppSpacing.sm),
+                  OutlinedButton(
                     onPressed: () {
                       final ok = widget.controller
                           .importSmsReplyText(_pasteSmsController.text);
                       if (ok && mounted) Navigator.pop(context);
                     },
-                    icon: const Icon(Icons.pin_drop_outlined),
-                    label: const Text('Plot Pasted SMS Reply'),
+                    child: const Text('Plot pasted SMS reply'),
                   ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
+                  const SizedBox(height: AppSpacing.sm),
+                  OutlinedButton(
                     onPressed: () {
                       widget.controller.loadDemoLocation();
                       Navigator.pop(context);
                     },
-                    icon: const Icon(Icons.explore_outlined),
-                    label: const Text('Load Demo Location & Route'),
+                    child: const Text('Load demo fleet'),
                   ),
                   if (!kIsWeb) ...[
-                    const SizedBox(height: 18),
-                    OutlinedButton.icon(
+                    const SizedBox(height: AppSpacing.x2l),
+                    Divider(height: 1, color: p.border),
+                    const SizedBox(height: AppSpacing.lg),
+                    OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.danger,
-                        side: BorderSide(
-                          color: AppTheme.danger.withValues(alpha: 0.4),
-                        ),
+                        foregroundColor: p.danger,
+                        side:
+                            BorderSide(color: p.danger.withValues(alpha: 0.4)),
                       ),
                       onPressed: widget.onSwitchRole,
-                      icon: const Icon(Icons.swap_horiz_rounded),
-                      label: const Text('Switch Device Role'),
+                      child: const Text('Switch device role'),
                     ),
                   ],
                 ],

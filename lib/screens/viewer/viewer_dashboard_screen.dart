@@ -43,7 +43,7 @@ class ViewerDashboardScreen extends StatefulWidget {
 class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
   final MapController _mapController = MapController();
   final TextEditingController _quickTitleCtrl =
-      TextEditingController(text: 'Important Message');
+      TextEditingController(text: 'Important message');
   final TextEditingController _quickBodyCtrl = TextEditingController();
   final TextEditingController _quickSmsPasteCtrl = TextEditingController();
 
@@ -77,9 +77,7 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
       final targetZoom = zoom ?? _mapController.camera.zoom;
       _mapController.move(target, targetZoom);
       _lastCenteredPoint = target;
-    } catch (_) {
-      // Map may not be mounted yet.
-    }
+    } catch (_) {}
   }
 
   void _zoomBy(double delta) {
@@ -150,16 +148,17 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label copied to clipboard.')),
+      SnackBar(content: Text('$label copied')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final activeLayer =
-        _userPickedLayer ? _mapLayer : (isDark ? MapLayerStyle.dark : MapLayerStyle.standard);
+    final p = context.palette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeLayer = _userPickedLayer
+        ? _mapLayer
+        : (isDark ? MapLayerStyle.dark : MapLayerStyle.standard);
 
     return ListenableBuilder(
       listenable: widget.controller,
@@ -172,8 +171,7 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(feedback),
-                backgroundColor:
-                    c.isFeedbackSuccess ? AppTheme.navy : AppTheme.danger,
+                backgroundColor: c.isFeedbackSuccess ? null : p.danger,
               ),
             );
             c.clearFeedback();
@@ -211,40 +209,34 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
 
         return Scaffold(
           appBar: PreferredSize(
-            preferredSize: const Size.fromHeight(62),
+            preferredSize: const Size.fromHeight(56),
             child: _TopCommandBar(
               isDark: isDark,
               isDemo: c.isDemoActive,
               isFirebaseReady: c.isFirebaseReady,
               onDemoTap: c.loadDemoLocation,
-              onToggleTheme: () {
-                widget.onToggleTheme?.call();
-              },
-              onHistoryTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => HistoryTimelineScreen(
-                      deviceName: c.activeDevice?.displayName ?? 'Family Device',
-                      history: c.history,
-                    ),
+              onToggleTheme: () => widget.onToggleTheme?.call(),
+              onHistoryTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => HistoryTimelineScreen(
+                    deviceName: c.activeDevice?.displayName ?? 'Family device',
+                    history: c.history,
                   ),
-                );
-              },
-              onSettingsTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => ViewerSettingsScreen(
-                      controller: c,
-                      onSwitchRole: () {
-                        Navigator.pop(context);
-                        widget.onSwitchRole();
-                      },
-                    ),
+                ),
+              ),
+              onSettingsTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => ViewerSettingsScreen(
+                    controller: c,
+                    onSwitchRole: () {
+                      Navigator.pop(context);
+                      widget.onSwitchRole();
+                    },
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
           body: LayoutBuilder(
@@ -260,7 +252,6 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                 playbackPoint: playbackPoint,
                 badgeType: badgeType,
                 activeLayer: activeLayer,
-                isDark: isDark,
               );
 
               final sidebarContent = _buildSidebar(
@@ -269,22 +260,13 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                 status: status,
                 badgeType: badgeType,
                 chrono: chrono,
-                isDark: isDark,
               );
 
               if (isDesktop) {
                 return Row(
                   children: [
-                    SizedBox(
-                      width: 400,
-                      child: sidebarContent,
-                    ),
-                    VerticalDivider(
-                      width: 1,
-                      color: isDark
-                          ? const Color(0xFF1E293B)
-                          : const Color(0xFFE2E8F0),
-                    ),
+                    SizedBox(width: 368, child: sidebarContent),
+                    VerticalDivider(width: 1, color: p.border),
                     Expanded(child: mapCanvas),
                   ],
                 );
@@ -293,6 +275,7 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
               return Column(
                 children: [
                   Expanded(flex: 5, child: mapCanvas),
+                  Divider(height: 1, color: p.border),
                   Expanded(flex: 6, child: sidebarContent),
                 ],
               );
@@ -312,8 +295,8 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
     required LocationRecord? playbackPoint,
     required ConnectionBadgeType badgeType,
     required MapLayerStyle activeLayer,
-    required bool isDark,
   }) {
+    final p = context.palette;
     final activePoint = playbackPoint != null
         ? LatLng(playbackPoint.latitude, playbackPoint.longitude)
         : livePoint;
@@ -337,13 +320,8 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                 polylines: [
                   Polyline(
                     points: routePoints,
-                    strokeWidth: 7.0,
-                    color: AppTheme.teal.withValues(alpha: 0.25),
-                  ),
-                  Polyline(
-                    points: routePoints,
-                    strokeWidth: 4.0,
-                    color: AppTheme.teal,
+                    strokeWidth: 3.5,
+                    color: p.accent,
                   ),
                 ],
               ),
@@ -354,13 +332,9 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                     point: livePoint,
                     radius: status.accuracy.clamp(12, 240),
                     useRadiusInMeter: true,
-                    color: (status.source == 'sms'
-                            ? AppTheme.sky
-                            : AppTheme.teal)
-                        .withValues(alpha: 0.14),
-                    borderColor: status.source == 'sms'
-                        ? AppTheme.sky
-                        : AppTheme.teal,
+                    color: (status.source == 'sms' ? p.sms : p.accent)
+                        .withValues(alpha: 0.12),
+                    borderColor: status.source == 'sms' ? p.sms : p.accent,
                     borderStrokeWidth: 1.5,
                   ),
                 ],
@@ -370,17 +344,17 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                 markers: [
                   Marker(
                     point: routePoints.first,
-                    width: 24,
-                    height: 24,
+                    width: 22,
+                    height: 22,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppTheme.navy,
+                        color: p.ink,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2.5),
+                        border: Border.all(color: Colors.white, width: 2),
                       ),
                       child: const Icon(
                         Icons.flag_rounded,
-                        size: 12,
+                        size: 11,
                         color: Colors.white,
                       ),
                     ),
@@ -392,8 +366,8 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                 markers: [
                   Marker(
                     point: livePoint,
-                    width: 72,
-                    height: 72,
+                    width: 68,
+                    height: 68,
                     child: PulsingDeviceMarker(
                       initials: _initials(status.displayName),
                       source: status.source,
@@ -407,24 +381,18 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                 markers: [
                   Marker(
                     point: activePoint,
-                    width: 40,
-                    height: 40,
+                    width: 30,
+                    height: 30,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppTheme.amber,
+                        color: p.offline,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppTheme.amber.withValues(alpha: 0.45),
-                            blurRadius: 10,
-                          ),
-                        ],
+                        border: Border.all(color: Colors.white, width: 2.5),
                       ),
                       child: const Icon(
                         Icons.play_arrow_rounded,
                         color: Colors.white,
-                        size: 20,
+                        size: 16,
                       ),
                     ),
                   ),
@@ -433,24 +401,22 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
           ],
         ),
 
-        // Top-left floating glass HUD card (or Preview banner when empty)
+        // Solid opaque HUD strip (top-left) — zero glassmorphism
         Positioned(
-          top: 16,
-          left: 16,
-          right: 80,
+          top: AppSpacing.md,
+          left: AppSpacing.md,
+          right: 68,
           child: status == null
-              ? _FloatingEmptyBanner(
+              ? _EmptyMapStrip(
                   isFirebaseReady: c.isFirebaseReady,
                   onLoadDemo: c.loadDemoLocation,
-                  isDark: isDark,
                 )
               : Align(
                   alignment: Alignment.topLeft,
-                  child: _FloatingHudCard(
+                  child: _HudStrip(
                     status: status,
                     playbackPoint: playbackPoint,
                     badgeType: badgeType,
-                    isDark: isDark,
                     onCopyCoords: () => _copyText(
                       '${activePoint.latitude.toStringAsFixed(6)}, ${activePoint.longitude.toStringAsFixed(6)}',
                       'Coordinates',
@@ -459,18 +425,16 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                 ),
         ),
 
-        // Top-right map layer switcher pills
+        // Map layer switcher (top-right)
         Positioned(
-          top: 16,
-          right: 16,
+          top: AppSpacing.md,
+          right: AppSpacing.md,
           child: PopupMenuButton<MapLayerStyle>(
-            tooltip: 'Switch Map Layer',
-            onSelected: (style) {
-              setState(() {
-                _mapLayer = style;
-                _userPickedLayer = true;
-              });
-            },
+            tooltip: 'Map layer',
+            onSelected: (style) => setState(() {
+              _mapLayer = style;
+              _userPickedLayer = true;
+            }),
             itemBuilder: (_) => MapLayerStyle.values
                 .map(
                   (style) => PopupMenuItem(
@@ -481,76 +445,76 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                           activeLayer == style
                               ? Icons.radio_button_checked_rounded
                               : Icons.radio_button_unchecked_rounded,
-                          size: 18,
-                          color: activeLayer == style
-                              ? AppTheme.teal
-                              : Colors.blueGrey,
+                          size: 17,
+                          color: activeLayer == style ? p.accent : p.inkMuted,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(style.label),
                       ],
                     ),
                   ),
                 )
                 .toList(),
-            child: _MapIconButton(
-              icon: Icons.layers_rounded,
-              isDark: isDark,
-            ),
+            child: const _MapControlButton(icon: Icons.layers_outlined),
           ),
         ),
 
-        // Bottom-right floating map controls
+        // Bottom-right compact control stack
         Positioned(
-          right: 16,
-          bottom: 20,
-          child: Column(
-            children: [
-              _MapIconButton(
-                icon: Icons.add_rounded,
-                isDark: isDark,
-                onTap: () => _zoomBy(1.0),
-              ),
-              const SizedBox(height: 8),
-              _MapIconButton(
-                icon: Icons.remove_rounded,
-                isDark: isDark,
-                onTap: () => _zoomBy(-1.0),
-              ),
-              const SizedBox(height: 8),
-              if (routePoints.length >= 2) ...[
-                _MapIconButton(
-                  icon: Icons.zoom_out_map_rounded,
-                  isDark: isDark,
-                  tooltip: 'Fit Full Route',
-                  onTap: () => _fitRouteBounds(routePoints),
+          right: AppSpacing.md,
+          bottom: AppSpacing.lg,
+          child: Container(
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: AppRadii.smAll,
+              border: Border.all(color: p.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _MapStackAction(
+                  icon: Icons.add_rounded,
+                  tooltip: 'Zoom in',
+                  onTap: () => _zoomBy(1.0),
                 ),
-                const SizedBox(height: 8),
-              ],
-              if (status != null) ...[
-                _MapIconButton(
-                  icon: Icons.directions_rounded,
-                  isDark: isDark,
-                  tooltip: 'Open in Google Maps',
-                  onTap: () => _openInExternalMaps(
-                    activePoint.latitude,
-                    activePoint.longitude,
+                Divider(height: 1, color: p.border),
+                _MapStackAction(
+                  icon: Icons.remove_rounded,
+                  tooltip: 'Zoom out',
+                  onTap: () => _zoomBy(-1.0),
+                ),
+                if (routePoints.length >= 2) ...[
+                  Divider(height: 1, color: p.border),
+                  _MapStackAction(
+                    icon: Icons.fit_screen_outlined,
+                    tooltip: 'Fit route',
+                    onTap: () => _fitRouteBounds(routePoints),
                   ),
+                ],
+                if (status != null) ...[
+                  Divider(height: 1, color: p.border),
+                  _MapStackAction(
+                    icon: Icons.open_in_new_rounded,
+                    tooltip: 'Open in external maps',
+                    onTap: () => _openInExternalMaps(
+                      activePoint.latitude,
+                      activePoint.longitude,
+                    ),
+                  ),
+                ],
+                Divider(height: 1, color: p.border),
+                _MapStackAction(
+                  icon: Icons.my_location_rounded,
+                  tooltip: 'Center on live pin',
+                  iconColor: p.accent,
+                  onTap: () {
+                    c.setPlaybackIndex(null);
+                    _moveTo(livePoint, zoom: 15.2);
+                  },
                 ),
-                const SizedBox(height: 8),
               ],
-              FloatingActionButton.small(
-                heroTag: 'recenter_map',
-                tooltip: 'Center on Live Pin',
-                backgroundColor: AppTheme.teal,
-                foregroundColor: Colors.white,
-                onPressed: () {
-                  c.setPlaybackIndex(null);
-                  _moveTo(livePoint, zoom: 15.2);
-                },
-                child: const Icon(Icons.my_location_rounded),
-              ),
-            ],
+            ),
           ),
         ),
       ],
@@ -563,138 +527,101 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
     required DeviceStatus? status,
     required ConnectionBadgeType badgeType,
     required List<LocationRecord> chrono,
-    required bool isDark,
   }) {
-    final bg = isDark ? const Color(0xFF0F172A) : Colors.white;
-    final borderColor =
-        isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
+    final p = context.palette;
+    final theme = Theme.of(context);
 
     return Container(
-      color: bg,
+      color: p.surface,
       child: Column(
         children: [
-          // Device Selector Cards
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: borderColor)),
+          // Family devices hairline list
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.xs,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Text(
-                      'FAMILY CIRCLE (${c.devices.length})',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                        color: isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF64748B),
-                      ),
-                    ),
-                    const Spacer(),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => ViewerSettingsScreen(
-                              controller: c,
-                              onSwitchRole: widget.onSwitchRole,
-                            ),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.add_rounded, size: 16),
-                      label: const Text('Add / Pair'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: 70,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: c.devices.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (ctx, i) {
-                      final d = c.devices[i];
-                      final selected = d.deviceId == c.activeDevice?.deviceId;
-                      return _DeviceChipCard(
-                        profile: d,
-                        initials: _initials(d.displayName),
-                        selected: selected,
-                        isDark: isDark,
-                        status: selected ? status : null,
-                        onTap: () {
-                          _playbackTimer?.cancel();
-                          setState(() => _isPlayingRoute = false);
-                          c.selectDevice(d);
-                        },
-                      );
-                    },
+                Text(
+                  'Family devices (${c.devices.length})',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: p.inkSecondary,
                   ),
+                ),
+                const Spacer(),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => ViewerSettingsScreen(
+                        controller: c,
+                        onSwitchRole: widget.onSwitchRole,
+                      ),
+                    ),
+                  ),
+                  child: const Text('Add or pair'),
                 ),
               ],
             ),
           ),
-
-          // Segmented Tab Bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color:
-                    isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  _TabPill(
-                    label: 'Overview',
-                    icon: Icons.dashboard_rounded,
-                    active: _selectedTab == 0,
-                    onTap: () => setState(() => _selectedTab = 0),
-                  ),
-                  _TabPill(
-                    label: 'Timeline',
-                    icon: Icons.route_rounded,
-                    active: _selectedTab == 1,
-                    onTap: () => setState(() => _selectedTab = 1),
-                  ),
-                  _TabPill(
-                    label: 'Alerts & SMS',
-                    icon: Icons.forum_rounded,
-                    active: _selectedTab == 2,
-                    onTap: () => setState(() => _selectedTab = 2),
-                  ),
-                ],
-              ),
-            ),
+          Column(
+            children: [
+              for (var i = 0; i < c.devices.length; i++) ...[
+                if (i > 0) Divider(height: 1, color: p.border),
+                _DeviceRow(
+                  profile: c.devices[i],
+                  initials: _initials(c.devices[i].displayName),
+                  selected: c.devices[i].deviceId == c.activeDevice?.deviceId,
+                  status: c.devices[i].deviceId == c.activeDevice?.deviceId
+                      ? status
+                      : null,
+                  onTap: () {
+                    _playbackTimer?.cancel();
+                    setState(() => _isPlayingRoute = false);
+                    c.selectDevice(c.devices[i]);
+                  },
+                ),
+              ],
+            ],
           ),
+          Divider(height: 1, color: p.border),
 
-          // Tab Body
+          // Underline navigation tabs (clean, editorial)
+          Row(
+            children: [
+              _UnderlineTab(
+                label: 'Overview',
+                active: _selectedTab == 0,
+                onTap: () => setState(() => _selectedTab = 0),
+              ),
+              _UnderlineTab(
+                label: 'Timeline',
+                active: _selectedTab == 1,
+                onTap: () => setState(() => _selectedTab = 1),
+              ),
+              _UnderlineTab(
+                label: 'Alerts and SMS',
+                active: _selectedTab == 2,
+                onTap: () => setState(() => _selectedTab = 2),
+              ),
+            ],
+          ),
+          Divider(height: 1, color: p.border),
+
+          // Tab Content
           Expanded(
             child: switch (_selectedTab) {
-              1 => _buildTimelineTab(context, c, isDark),
-              2 => _buildAlertsAndSmsTab(context, c, isDark),
-              _ => _buildOverviewTab(
-                  context,
-                  c,
-                  status,
-                  badgeType,
-                  chrono,
-                  isDark,
-                ),
+              1 => _buildTimelineTab(context, c),
+              2 => _buildAlertsAndSmsTab(context, c),
+              _ => _buildOverviewTab(context, c, status, badgeType, chrono),
             },
           ),
         ],
@@ -708,282 +635,244 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
     DeviceStatus? status,
     ConnectionBadgeType badgeType,
     List<LocationRecord> chrono,
-    bool isDark,
   ) {
+    final p = context.palette;
     final theme = Theme.of(context);
-    final playbackIdx = c.playbackIndex ?? (chrono.isNotEmpty ? chrono.length - 1 : 0);
+    final playbackIdx =
+        c.playbackIndex ?? (chrono.isNotEmpty ? chrono.length - 1 : 0);
     final playbackPt = c.activePlaybackPoint;
     final e2eeOn = c.settings?.e2eeEnabled ?? false;
     final signedOn = c.settings?.strictCryptoSms ?? false;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 18),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        // Live Status Summary Card
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+        // Active status lead row
+        Row(
+          children: [
+            StatusBadge(type: badgeType),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                status != null
+                    ? TimeFormatter.relative(status.lastUpdated)
+                    : 'No fix yet',
+                style: AppTypography.numeric(
+                  theme.textTheme.bodySmall ?? const TextStyle(),
+                ),
+              ),
             ),
+            BatteryIndicator(level: status?.batteryLevel ?? -1, compact: true),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+
+        // Crisp 2x2 hairline telemetry ledger
+        Container(
+          decoration: BoxDecoration(
+            color: p.canvas,
+            borderRadius: AppRadii.smAll,
+            border: Border.all(color: p.border),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  StatusBadge(type: badgeType),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      status != null
-                          ? 'Updated ${TimeFormatter.relative(status.lastUpdated)}'
-                          : 'Waiting for first fix',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+              IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _LedgerCell(
+                        label: 'Speed',
+                        value: status != null
+                            ? '${(status.speed * 3.6).toStringAsFixed(1)} km/h'
+                            : '--',
                       ),
                     ),
-                  ),
-                  BatteryIndicator(level: status?.batteryLevel ?? -1, compact: true),
-                ],
+                    VerticalDivider(width: 1, color: p.border),
+                    Expanded(
+                      child: _LedgerCell(
+                        label: 'Accuracy',
+                        value: status != null
+                            ? '±${status.accuracy.toStringAsFixed(0)} m'
+                            : '--',
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _MiniKpi(
-                      label: 'Speed',
-                      value: status != null
-                          ? '${(status.speed * 3.6).toStringAsFixed(1)} km/h'
-                          : '--',
-                      icon: Icons.speed_rounded,
-                      color: AppTheme.sky,
+              Divider(height: 1, color: p.border),
+              IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _LedgerCell(
+                        label: 'Route distance',
+                        value: '${c.totalRouteDistanceKm.toStringAsFixed(2)} km',
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _MiniKpi(
-                      label: 'Accuracy',
-                      value: status != null
-                          ? '±${status.accuracy.toStringAsFixed(0)} m'
-                          : '--',
-                      icon: Icons.gps_fixed_rounded,
-                      color: AppTheme.teal,
+                    VerticalDivider(width: 1, color: p.border),
+                    Expanded(
+                      child: _LedgerCell(
+                        label: 'Average speed',
+                        value: '${c.averageSpeedKmh.toStringAsFixed(1)} km/h',
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: _MiniKpi(
-                      label: 'Route Distance',
-                      value: '${c.totalRouteDistanceKm.toStringAsFixed(2)} km',
-                      icon: Icons.straighten_rounded,
-                      color: AppTheme.amber,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _MiniKpi(
-                      label: 'Avg Speed',
-                      value: '${c.averageSpeedKmh.toStringAsFixed(1)} km/h',
-                      icon: Icons.timeline_rounded,
-                      color: const Color(0xFF6366F1),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.lg),
 
-        // Route Playback Scrubber
+        // Route playback scrubber
         if (chrono.length >= 2) ...[
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          Row(
+            children: [
+              Text('Route playback', style: theme.textTheme.titleSmall),
+              const Spacer(),
+              Text(
+                playbackPt != null
+                    ? TimeFormatter.shortTime(playbackPt.timestamp)
+                    : 'Live',
+                style: AppTypography.numeric(
+                  TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: p.accent,
+                  ),
+                ),
               ),
+            ],
+          ),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: p.accent,
+              inactiveTrackColor: p.border,
+              thumbColor: p.accent,
+              trackHeight: 3,
+              overlayShape: SliderComponentShape.noOverlay,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.play_circle_outline_rounded,
-                        size: 18, color: AppTheme.teal),
-                    const SizedBox(width: 6),
-                    const Text(
-                      'Route Playback',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      playbackPt != null
-                          ? TimeFormatter.shortTime(playbackPt.timestamp)
-                          : 'Live',
-                      style: const TextStyle(
-                        color: AppTheme.teal,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: AppTheme.teal,
-                    thumbColor: AppTheme.teal,
-                    overlayShape: SliderComponentShape.noOverlay,
+            child: Slider(
+              min: 0,
+              max: (chrono.length - 1).toDouble(),
+              divisions: chrono.length - 1,
+              value: playbackIdx.clamp(0, chrono.length - 1).toDouble(),
+              onChanged: (v) {
+                final idx = v.round();
+                c.setPlaybackIndex(idx);
+                _moveTo(LatLng(chrono[idx].latitude, chrono[idx].longitude));
+              },
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _togglePlayback,
+                  icon: Icon(
+                    _isPlayingRoute
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    size: 18,
                   ),
-                  child: Slider(
-                    min: 0,
-                    max: (chrono.length - 1).toDouble(),
-                    divisions: chrono.length - 1,
-                    value: playbackIdx.clamp(0, chrono.length - 1).toDouble(),
-                    onChanged: (v) {
-                      final idx = v.round();
-                      c.setPlaybackIndex(idx);
-                      _moveTo(
-                        LatLng(chrono[idx].latitude, chrono[idx].longitude),
-                      );
-                    },
+                  label: Text(
+                    _isPlayingRoute ? 'Pause replay' : 'Replay route',
                   ),
                 ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(40),
-                        ),
-                        onPressed: _togglePlayback,
-                        icon: Icon(
-                          _isPlayingRoute
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                        ),
-                        label: Text(
-                          _isPlayingRoute ? 'Pause Replay' : 'Replay Route',
-                        ),
-                      ),
+              ),
+              if (c.playbackIndex != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                IconButton.outlined(
+                  tooltip: 'Jump to live pin',
+                  style: IconButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadii.smAll,
                     ),
-                    if (c.playbackIndex != null) ...[
-                      const SizedBox(width: 8),
-                      IconButton.outlined(
-                        tooltip: 'Back to Live',
-                        onPressed: () {
-                          _playbackTimer?.cancel();
-                          setState(() => _isPlayingRoute = false);
-                          c.setPlaybackIndex(null);
-                          if (status != null) {
-                            _moveTo(LatLng(status.latitude, status.longitude));
-                          }
-                        },
-                        icon: const Icon(Icons.skip_next_rounded),
-                      ),
-                    ],
-                  ],
+                    side: BorderSide(color: p.borderStrong),
+                  ),
+                  onPressed: () {
+                    _playbackTimer?.cancel();
+                    setState(() => _isPlayingRoute = false);
+                    c.setPlaybackIndex(null);
+                    if (status != null) {
+                      _moveTo(LatLng(status.latitude, status.longitude));
+                    }
+                  },
+                  icon: const Icon(Icons.skip_next_rounded, size: 18),
                 ),
               ],
-            ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.lg),
+          Divider(height: 1, color: p.border),
+          const SizedBox(height: AppSpacing.lg),
         ],
 
-        // Primary Actions
+        // Primary actions
         FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: AppTheme.sky),
           onPressed: c.isSendingSms ? null : c.requestOfflineSmsLocation,
           icon: c.isSendingSms
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
+              ? SizedBox(
+                  width: 16,
+                  height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: p.onAccent,
                   ),
                 )
-              : const Icon(Icons.sms_rounded),
+              : const Icon(Icons.sms_outlined, size: 18),
           label: const Text(
             kIsWeb
-                ? 'Generate Offline SMS Command'
-                : 'Request Offline Location (SMS)',
+                ? 'Generate offline SMS command'
+                : 'Request offline location (SMS)',
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: OutlinedButton(
                 onPressed: () => setState(() => _selectedTab = 2),
-                icon: const Icon(Icons.campaign_rounded, size: 18),
-                label: const Text('Send Alert'),
+                child: const Text('Send alert'),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: OutlinedButton.icon(
+              child: OutlinedButton(
                 onPressed: chrono.isEmpty
                     ? null
                     : () => _copyText(c.exportHistoryCsv(), 'Route CSV'),
-                icon: const Icon(Icons.download_rounded, size: 18),
-                label: const Text('Copy CSV'),
+                child: const Text('Copy CSV'),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.lg),
 
-        // Security Posture Badges
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _SecurityChip(
-              icon: Icons.lock_rounded,
-              label: e2eeOn ? 'AES-256-GCM E2EE On' : 'E2EE Optional',
-              active: e2eeOn,
-            ),
-            _SecurityChip(
-              icon: Icons.verified_user_rounded,
-              label: signedOn ? 'HMAC+TOTP SMS On' : 'Legacy SMS',
-              active: signedOn,
-            ),
-            _SecurityChip(
-              icon: Icons.cloud_done_rounded,
-              label: c.isDemoActive ? 'Demo Mode' : (c.isFirebaseReady ? 'Cloud Ready' : 'Local Mode'),
-              active: c.isFirebaseReady && !c.isDemoActive,
-            ),
-          ],
+        // Quiet security posture line
+        Text(
+          'Security: ${e2eeOn ? 'AES-256-GCM E2EE on' : 'E2EE off'}, ${signedOn ? 'HMAC+TOTP SMS on' : 'legacy SMS keyword'}, ${c.isDemoActive ? 'demo data' : (c.isFirebaseReady ? 'cloud connected' : 'local mode')}.',
+          style: theme.textTheme.bodySmall,
         ),
       ],
     );
   }
 
-  Widget _buildTimelineTab(
-    BuildContext context,
-    ViewerController c,
-    bool isDark,
-  ) {
+  Widget _buildTimelineTab(BuildContext context, ViewerController c) {
+    final p = context.palette;
+    final theme = Theme.of(context);
     final items = c.filteredHistory;
     final chrono = c.chronologicalHistory;
 
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.sm,
+            AppSpacing.sm,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -1011,8 +900,8 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Copy Route as CSV',
-                icon: const Icon(Icons.download_rounded, size: 20),
+                tooltip: 'Copy route as CSV',
+                icon: const Icon(Icons.download_outlined, size: 19),
                 onPressed: chrono.isEmpty
                     ? null
                     : () => _copyText(c.exportHistoryCsv(), 'Route CSV'),
@@ -1020,89 +909,89 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
             ],
           ),
         ),
+        Divider(height: 1, color: p.border),
         Expanded(
           child: items.isEmpty
               ? Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(AppSpacing.x2l),
                     child: Text(
-                      'No points for this filter yet. Click Demo in the top bar or wait for incoming fixes.',
+                      'No points match this filter. Choose Demo in the top bar or wait for updates.',
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: theme.textTheme.bodySmall,
                     ),
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
                   itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => Divider(height: 1, color: p.border),
                   itemBuilder: (ctx, i) {
-                    final p = items[i];
+                    final pt = items[i];
                     final chronoIdx = chrono.indexWhere(
                       (e) =>
-                          e.timestamp == p.timestamp &&
-                          e.latitude == p.latitude &&
-                          e.longitude == p.longitude,
+                          e.timestamp == pt.timestamp &&
+                          e.latitude == pt.latitude &&
+                          e.longitude == pt.longitude,
                     );
-                    final isSelected = chronoIdx >= 0 && c.playbackIndex == chronoIdx;
-                    final color = switch (p.source) {
-                      'sos' => AppTheme.danger,
-                      'sms' => AppTheme.sky,
-                      _ => AppTheme.teal,
+                    final isSelected =
+                        chronoIdx >= 0 && c.playbackIndex == chronoIdx;
+                    final color = switch (pt.source) {
+                      'sos' => p.danger,
+                      'sms' => p.sms,
+                      _ => p.accent,
                     };
 
-                    return Material(
-                      color: isSelected
-                          ? color.withValues(alpha: 0.14)
-                          : (isDark
-                              ? const Color(0xFF1E293B)
-                              : const Color(0xFFF8FAFC)),
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () {
-                          if (chronoIdx >= 0) c.setPlaybackIndex(chronoIdx);
-                          _moveTo(LatLng(p.latitude, p.longitude), zoom: 16.0);
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 16,
-                                backgroundColor: color.withValues(alpha: 0.16),
-                                child: Icon(
-                                  p.source == 'sms'
-                                      ? Icons.sms_rounded
-                                      : p.source == 'sos'
-                                          ? Icons.sos_rounded
-                                          : Icons.location_on_rounded,
-                                  color: color,
-                                  size: 16,
-                                ),
+                    return InkWell(
+                      onTap: () {
+                        if (chronoIdx >= 0) c.setPlaybackIndex(chronoIdx);
+                        _moveTo(LatLng(pt.latitude, pt.longitude), zoom: 16.0);
+                      },
+                      child: Container(
+                        color: isSelected ? p.accentSoft : Colors.transparent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
-                                      ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${pt.latitude.toStringAsFixed(5)}, ${pt.longitude.toStringAsFixed(5)}',
+                                    style: AppTypography.numeric(
+                                      theme.textTheme.titleSmall ??
+                                          const TextStyle(),
+                                      fontSize: 13,
                                     ),
-                                    Text(
-                                      '${TimeFormatter.clock(p.timestamp)} • ${(p.speed * 3.6).toStringAsFixed(1)} km/h • ±${p.accuracy.toStringAsFixed(0)}m',
-                                      style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${TimeFormatter.clock(pt.timestamp)}, ${(pt.speed * 3.6).toStringAsFixed(1)} km/h, ±${pt.accuracy.toStringAsFixed(0)} m',
+                                    style: AppTypography.numeric(
+                                      theme.textTheme.bodySmall ??
+                                          const TextStyle(),
+                                      fontSize: 11.5,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                              BatteryIndicator(level: p.batteryLevel, compact: true),
-                            ],
-                          ),
+                            ),
+                            BatteryIndicator(
+                              level: pt.batteryLevel,
+                              compact: true,
+                            ),
+                          ],
                         ),
                       ),
                     );
@@ -1113,198 +1002,127 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
     );
   }
 
-  Widget _buildAlertsAndSmsTab(
-    BuildContext context,
-    ViewerController c,
-    bool isDark,
-  ) {
+  Widget _buildAlertsAndSmsTab(BuildContext context, ViewerController c) {
+    final p = context.palette;
     final theme = Theme.of(context);
-    final cardBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC);
-    final cardBorder =
-        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 18),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        // Quick Emergency Message Composer
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: cardBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Send Family Alert',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _quickTitleCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _quickBodyCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Message',
-                  hintText: 'Please call home when you reach safely.',
-                  isDense: true,
-                ),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: const Text('Urgent Alert'),
-                value: _isUrgentAlert,
-                onChanged: (v) => setState(() => _isUrgentAlert = v),
-              ),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor:
-                      _isUrgentAlert ? AppTheme.danger : AppTheme.navy,
-                  minimumSize: const Size.fromHeight(44),
-                ),
-                onPressed: () async {
-                  if (_quickBodyCtrl.text.trim().isEmpty) return;
-                  final ok = await c.sendEmergencyMessage(
-                    title: _quickTitleCtrl.text,
-                    body: _quickBodyCtrl.text,
-                    isUrgent: _isUrgentAlert,
-                  );
-                  if (ok && mounted) _quickBodyCtrl.clear();
-                },
-                icon: const Icon(Icons.send_rounded, size: 18),
-                label: const Text('Send Alert'),
-              ),
-            ],
+        Text('Send family alert', style: theme.textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.sm),
+        TextField(
+          controller: _quickTitleCtrl,
+          decoration: const InputDecoration(labelText: 'Title'),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        TextField(
+          controller: _quickBodyCtrl,
+          maxLines: 2,
+          decoration: const InputDecoration(
+            labelText: 'Message',
+            hintText: 'Please call home when you arrive.',
           ),
         ),
-        const SizedBox(height: 12),
-
-        // Inline Offline SMS Reply Importer
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: cardBorder),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Offline SMS Helper',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Copy a signed SMS command or paste any received LOC: reply to plot it instantly.',
-                style: theme.textTheme.bodySmall,
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: c.requestOfflineSmsLocation,
-                icon: const Icon(Icons.key_rounded, size: 18),
-                label: const Text('Copy Signed SMS Command'),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _quickSmsPasteCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Paste LOC:... SMS Reply',
-                  hintText: 'LOC:31.520400,74.358700,82%,2026-12-23T11:00:00Z',
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(42),
-                ),
-                onPressed: () {
-                  if (c.importSmsReplyText(_quickSmsPasteCtrl.text)) {
-                    _quickSmsPasteCtrl.clear();
-                    setState(() => _selectedTab = 0);
-                  }
-                },
-                icon: const Icon(Icons.pin_drop_rounded, size: 18),
-                label: const Text('Plot SMS Coordinates'),
-              ),
-            ],
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          title: const Text('Mark as urgent alert'),
+          value: _isUrgentAlert,
+          onChanged: (v) => setState(() => _isUrgentAlert = v),
+        ),
+        FilledButton(
+          style: _isUrgentAlert
+              ? FilledButton.styleFrom(
+                  backgroundColor: p.danger,
+                  foregroundColor: Colors.white,
+                )
+              : null,
+          onPressed: () async {
+            if (_quickBodyCtrl.text.trim().isEmpty) return;
+            final ok = await c.sendEmergencyMessage(
+              title: _quickTitleCtrl.text,
+              body: _quickBodyCtrl.text,
+              isUrgent: _isUrgentAlert,
+            );
+            if (ok && mounted) _quickBodyCtrl.clear();
+          },
+          child: const Text('Send alert'),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        Divider(height: 1, color: p.border),
+        const SizedBox(height: AppSpacing.lg),
+        Text('Offline SMS helper', style: theme.textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Generate a signed command or paste a received LOC: reply to plot coordinates immediately.',
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        OutlinedButton(
+          onPressed: c.requestOfflineSmsLocation,
+          child: const Text('Copy signed SMS command'),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        TextField(
+          controller: _quickSmsPasteCtrl,
+          decoration: const InputDecoration(
+            labelText: 'Paste LOC:... SMS reply',
+            hintText: 'LOC:31.520400,74.358700,82%,2026-12-23T11:00:00Z',
           ),
         ),
-        const SizedBox(height: 14),
-
-        // Message Feed
-        const Text(
-          'Recent Activity & Messages',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+        const SizedBox(height: AppSpacing.sm),
+        OutlinedButton(
+          onPressed: () {
+            if (c.importSmsReplyText(_quickSmsPasteCtrl.text)) {
+              _quickSmsPasteCtrl.clear();
+              setState(() => _selectedTab = 0);
+            }
+          },
+          child: const Text('Plot SMS coordinates'),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xl),
+        Divider(height: 1, color: p.border),
+        const SizedBox(height: AppSpacing.lg),
+        Text('Activity and messages', style: theme.textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.sm),
         if (c.messages.isEmpty)
           Text(
             'No messages yet.',
             style: theme.textTheme.bodySmall,
           )
         else
-          for (final m in c.messages)
+          for (var i = 0; i < c.messages.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: p.border),
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: m.isUrgent
-                      ? AppTheme.danger.withValues(alpha: 0.08)
-                      : cardBg,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: m.isUrgent
-                        ? AppTheme.danger.withValues(alpha: 0.35)
-                        : cardBorder,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          m.senderRole == 'parent'
-                              ? Icons.arrow_upward_rounded
-                              : Icons.arrow_downward_rounded,
-                          size: 14,
-                          color: m.isUrgent ? AppTheme.danger : AppTheme.teal,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            m.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          c.messages[i].title,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: c.messages[i].isUrgent ? p.danger : p.ink,
                           ),
                         ),
-                        Text(
-                          TimeFormatter.relative(m.timestamp),
-                          style: theme.textTheme.labelSmall,
+                      ),
+                      Text(
+                        TimeFormatter.relative(c.messages[i].timestamp),
+                        style: AppTypography.numeric(
+                          theme.textTheme.labelSmall ?? const TextStyle(),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(m.body, style: theme.textTheme.bodySmall),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(c.messages[i].body, style: theme.textTheme.bodySmall),
+                ],
               ),
             ),
+          ],
       ],
     );
   }
@@ -1331,94 +1149,62 @@ class _TopCommandBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isDark ? const Color(0xFF0F172A) : Colors.white;
-    final border = isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
+    final p = context.palette;
 
     return Container(
-      height: 62,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       decoration: BoxDecoration(
-        color: bg,
-        border: Border(bottom: BorderSide(color: border)),
+        color: p.surface,
+        border: Border(bottom: BorderSide(color: p.border)),
       ),
       child: Row(
         children: [
-          const GuardianBrandMark(size: 34),
+          const GuardianBrandMark(size: 30),
           const SizedBox(width: 10),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'GuardianTrack',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                  color: isDark ? Colors.white : AppTheme.navy,
-                ),
-              ),
-              Text(
-                kIsWeb ? 'Family Command Web Viewer' : 'Parent / Viewer Mode',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: isDark
-                      ? const Color(0xFF94A3B8)
-                      : const Color(0xFF64748B),
-                ),
-              ),
-            ],
-          ),
-          const Spacer(),
-          if (MediaQuery.sizeOf(context).width >= 600) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: (isDemo
-                        ? AppTheme.amber
-                        : isFirebaseReady
-                            ? AppTheme.success
-                            : AppTheme.sky)
-                    .withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                isDemo
-                    ? 'Demo Fleet'
-                    : (isFirebaseReady ? 'Cloud Connected' : 'Local Preview'),
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: isDemo
-                      ? AppTheme.amber
-                      : isFirebaseReady
-                          ? AppTheme.success
-                          : AppTheme.sky,
-                ),
-              ),
+          Text(
+            'GuardianTrack',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+              color: p.ink,
             ),
-            const SizedBox(width: 8),
+          ),
+          if (MediaQuery.sizeOf(context).width >= 640) ...[
+            const SizedBox(width: AppSpacing.md),
+            StatusBadge(
+              type: isDemo
+                  ? ConnectionBadgeType.offline
+                  : isFirebaseReady
+                      ? ConnectionBadgeType.online
+                      : ConnectionBadgeType.sms,
+              labelOverride: isDemo
+                  ? 'Demo fleet'
+                  : (isFirebaseReady ? 'Cloud ready' : 'Local preview'),
+            ),
           ],
-          TextButton.icon(
+          const Spacer(),
+          TextButton(
             onPressed: onDemoTap,
-            icon: const Icon(Icons.explore_rounded, size: 18),
-            label: const Text('Demo'),
+            child: const Text('Demo'),
           ),
           IconButton(
-            tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+            tooltip: isDark ? 'Light mode' : 'Dark mode',
             icon: Icon(
-              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              size: 20,
             ),
             onPressed: onToggleTheme,
           ),
           IconButton(
-            tooltip: 'Full History Log',
-            icon: const Icon(Icons.history_rounded),
+            tooltip: 'Full history',
+            icon: const Icon(Icons.history_rounded, size: 20),
             onPressed: onHistoryTap,
           ),
           IconButton(
-            tooltip: 'Pairing & Settings',
-            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Pairing and settings',
+            icon: const Icon(Icons.settings_outlined, size: 20),
             onPressed: onSettingsTap,
           ),
         ],
@@ -1427,12 +1213,11 @@ class _TopCommandBar extends StatelessWidget {
   }
 }
 
-class _DeviceChipCard extends StatelessWidget {
-  const _DeviceChipCard({
+class _DeviceRow extends StatelessWidget {
+  const _DeviceRow({
     required this.profile,
     required this.initials,
     required this.selected,
-    required this.isDark,
     required this.status,
     required this.onTap,
   });
@@ -1440,138 +1225,82 @@ class _DeviceChipCard extends StatelessWidget {
   final TrackedDeviceProfile profile;
   final String initials;
   final bool selected;
-  final bool isDark;
   final DeviceStatus? status;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final activeBorder = selected ? AppTheme.teal : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
-    final bg = selected
-        ? AppTheme.teal.withValues(alpha: isDark ? 0.18 : 0.1)
-        : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC));
+    final p = context.palette;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
       onTap: onTap,
+      hoverColor: p.sunken,
       child: Container(
-        width: 176,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: activeBorder, width: selected ? 1.6 : 1),
-        ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: selected ? AppTheme.teal : AppTheme.navy,
-              child: Text(
-                initials,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    profile.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    status != null
-                        ? '${status!.batteryLevel >= 0 ? '${status!.batteryLevel}% • ' : ''}${status!.isRecentlyActive ? 'Online' : status!.source.toUpperCase()}'
-                        : 'Tap to inspect',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: isDark
-                          ? const Color(0xFF94A3B8)
-                          : const Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TabPill extends StatelessWidget {
-  const _TabPill({
-    required this.label,
-    required this.icon,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(9),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: active
-                ? (isDark ? const Color(0xFF0F172A) : Colors.white)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
-            boxShadow: active
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : null,
-          ),
+        color: selected ? p.accentSoft : Colors.transparent,
+        child: IntrinsicHeight(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 14,
-                color: active ? AppTheme.teal : Colors.blueGrey,
+              Container(
+                width: 3,
+                color: selected ? p.accent : Colors.transparent,
               ),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                    color: active
-                        ? (isDark ? Colors.white : AppTheme.navy)
-                        : Colors.blueGrey,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: selected ? p.accent : p.sunken,
+                          borderRadius: BorderRadius.circular(AppRadii.sm),
+                          border: Border.all(
+                            color: selected ? p.accent : p.borderStrong,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          initials,
+                          style: TextStyle(
+                            color: selected ? p.onAccent : p.ink,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              profile.displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                                color: p.ink,
+                              ),
+                            ),
+                            Text(
+                              status != null
+                                  ? '${status!.batteryLevel >= 0 ? '${status!.batteryLevel}%, ' : ''}${status!.isRecentlyActive ? 'online' : status!.source}'
+                                  : 'Select to inspect',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.numeric(
+                                TextStyle(fontSize: 11.5, color: p.inkMuted),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -1583,105 +1312,81 @@ class _TabPill extends StatelessWidget {
   }
 }
 
-class _MiniKpi extends StatelessWidget {
-  const _MiniKpi({
+class _UnderlineTab extends StatelessWidget {
+  const _UnderlineTab({
     required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
+    required this.active,
+    required this.onTap,
   });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: p.sunken,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: active ? p.accent : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              color: active ? p.ink : p.inkSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LedgerCell extends StatelessWidget {
+  const _LedgerCell({required this.label, required this.value});
 
   final String label;
   final String value;
-  final IconData icon;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-        ),
-      ),
-      child: Row(
+    final p = context.palette;
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, size: 15, color: color),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12.5,
-                  ),
-                ),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF64748B),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SecurityChip extends StatelessWidget {
-  const _SecurityChip({
-    required this.icon,
-    required this.label,
-    required this.active,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? AppTheme.teal : Colors.blueGrey;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 5),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: color,
+            style: TextStyle(fontSize: 11.5, color: p.inkMuted),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            style: AppTypography.numeric(
+              TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: p.ink,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
         ],
@@ -1690,39 +1395,42 @@ class _SecurityChip extends StatelessWidget {
   }
 }
 
-class _FloatingHudCard extends StatelessWidget {
-  const _FloatingHudCard({
+class _HudStrip extends StatelessWidget {
+  const _HudStrip({
     required this.status,
     required this.playbackPoint,
     required this.badgeType,
-    required this.isDark,
     required this.onCopyCoords,
   });
 
   final DeviceStatus status;
   final LocationRecord? playbackPoint;
   final ConnectionBadgeType badgeType;
-  final bool isDark;
   final VoidCallback onCopyCoords;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final lat = playbackPoint?.latitude ?? status.latitude;
     final lng = playbackPoint?.longitude ?? status.longitude;
     final speed = (playbackPoint?.speed ?? status.speed) * 3.6;
     final ts = playbackPoint?.timestamp ?? status.lastUpdated;
 
-    return Material(
-      color: (isDark ? const Color(0xFF0F172A) : Colors.white)
-          .withValues(alpha: 0.92),
-      elevation: 4,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Column(
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: AppRadii.smAll,
+        border: Border.all(color: p.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1731,129 +1439,146 @@ class _FloatingHudCard extends StatelessWidget {
                   children: [
                     Text(
                       status.displayName,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                        color: p.ink,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     StatusBadge(
                       type: playbackPoint != null
                           ? ConnectionBadgeType.sms
                           : badgeType,
-                      labelOverride:
-                          playbackPoint != null ? 'Replay' : null,
+                      labelOverride: playbackPoint != null ? 'Replay' : null,
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}  •  ${speed.toStringAsFixed(1)} km/h  •  ${TimeFormatter.clock(ts)}',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: isDark
-                        ? const Color(0xFFCBD5E1)
-                        : const Color(0xFF475569),
+                  '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}  ${speed.toStringAsFixed(1)} km/h  ${TimeFormatter.clock(ts)}',
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.numeric(
+                    TextStyle(fontSize: 11.5, color: p.inkSecondary),
                   ),
                 ),
               ],
             ),
-            const SizedBox(width: 10),
-            IconButton(
-              tooltip: 'Copy Coordinates',
-              icon: const Icon(Icons.copy_rounded, size: 17),
-              onPressed: onCopyCoords,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          IconButton(
+            tooltip: 'Copy coordinates',
+            icon: const Icon(Icons.copy_rounded, size: 16),
+            onPressed: onCopyCoords,
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
       ),
     );
   }
 }
 
-class _FloatingEmptyBanner extends StatelessWidget {
-  const _FloatingEmptyBanner({
+class _EmptyMapStrip extends StatelessWidget {
+  const _EmptyMapStrip({
     required this.isFirebaseReady,
     required this.onLoadDemo,
-    required this.isDark,
   });
 
   final bool isFirebaseReady;
   final VoidCallback onLoadDemo;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: (isDark ? const Color(0xFF0F172A) : Colors.white)
-          .withValues(alpha: 0.94),
-      elevation: 4,
-      borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            const Icon(Icons.radar_rounded, color: AppTheme.teal, size: 22),
-            Text(
-              isFirebaseReady
-                  ? 'Ready for live updates. Pair a device, paste an SMS reply, or explore the 2-device demo.'
-                  : 'Connect Firestore or preview the interactive 2-device demo fleet.',
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+    final p = context.palette;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: AppRadii.smAll,
+        border: Border.all(color: p.border),
+      ),
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            isFirebaseReady
+                ? 'Pair a device, paste an SMS reply, or preview the demo fleet.'
+                : 'Preview the interactive 2-device demo fleet or connect Firestore.',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: p.ink,
             ),
-            FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-              ),
-              onPressed: onLoadDemo,
-              icon: const Icon(Icons.play_arrow_rounded, size: 18),
-              label: const Text('Load Demo Fleet'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 34),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             ),
-          ],
-        ),
+            onPressed: onLoadDemo,
+            child: const Text('Load demo fleet'),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _MapIconButton extends StatelessWidget {
-  const _MapIconButton({
-    required this.icon,
-    required this.isDark,
-    this.tooltip,
-    this.onTap,
-  });
+class _MapControlButton extends StatelessWidget {
+  const _MapControlButton({required this.icon});
 
   final IconData icon;
-  final bool isDark;
-  final String? tooltip;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final child = Material(
-      color: (isDark ? const Color(0xFF0F172A) : Colors.white)
-          .withValues(alpha: 0.94),
-      elevation: 3,
-      borderRadius: BorderRadius.circular(12),
+    final p = context.palette;
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: AppRadii.smAll,
+        border: Border.all(color: p.border),
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, size: 19, color: p.ink),
+    );
+  }
+}
+
+class _MapStackAction extends StatelessWidget {
+  const _MapStackAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.iconColor,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final Color? iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Tooltip(
+      message: tooltip,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
+        hoverColor: p.sunken,
         child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Icon(
-            icon,
-            size: 20,
-            color: isDark ? Colors.white : AppTheme.navy,
-          ),
+          width: 38,
+          height: 38,
+          child: Icon(icon, size: 19, color: iconColor ?? p.ink),
         ),
       ),
     );
-    if (tooltip != null) return Tooltip(message: tooltip!, child: child);
-    return child;
   }
 }

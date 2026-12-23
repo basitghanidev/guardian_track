@@ -24,7 +24,7 @@ enum MapLayerStyle {
       };
 }
 
-/// Smooth animated pulsing radar marker for live tracked devices.
+/// Single focal motion element on the map: pulsing radar ring for the live pin.
 class PulsingDeviceMarker extends StatefulWidget {
   const PulsingDeviceMarker({
     super.key,
@@ -50,7 +50,7 @@ class _PulsingDeviceMarkerState extends State<PulsingDeviceMarker>
     super.initState();
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: const Duration(milliseconds: 2000),
     )..repeat();
   }
 
@@ -62,22 +62,23 @@ class _PulsingDeviceMarkerState extends State<PulsingDeviceMarker>
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final color = switch (widget.source) {
-      'sos' => AppTheme.danger,
-      'sms' => AppTheme.sky,
-      _ => widget.isOnline ? AppTheme.teal : AppTheme.amber,
+      'sos' => p.danger,
+      'sms' => p.sms,
+      _ => widget.isOnline ? p.accent : p.offline,
     };
 
     return AnimatedBuilder(
       animation: _pulseController,
       builder: (context, _) {
         final t = _pulseController.value;
-        final ringSize = 36.0 + (t * 34.0);
-        final ringAlpha = (1.0 - t).clamp(0.0, 1.0) * 0.45;
+        final ringSize = 34.0 + (t * 32.0);
+        final ringAlpha = (1.0 - t).clamp(0.0, 1.0) * 0.4;
 
         return SizedBox(
-          width: 72,
-          height: 72,
+          width: 68,
+          height: 68,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -86,51 +87,39 @@ class _PulsingDeviceMarkerState extends State<PulsingDeviceMarker>
                 height: ringSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: color.withValues(alpha: ringAlpha),
                   border: Border.all(
-                    color: color.withValues(alpha: ringAlpha * 1.4),
-                    width: 1.5,
+                    color: color.withValues(alpha: ringAlpha),
+                    width: 2,
                   ),
                 ),
               ),
               Container(
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [color, color.withValues(alpha: 0.8)],
-                  ),
+                  color: color,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.45),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(color: Colors.white, width: 2.5),
                 ),
                 alignment: Alignment.center,
                 child: widget.source == 'sos'
                     ? const Icon(
                         Icons.sos_rounded,
                         color: Colors.white,
-                        size: 18,
+                        size: 16,
                       )
                     : widget.source == 'sms'
                         ? const Icon(
                             Icons.sms_rounded,
                             color: Colors.white,
-                            size: 17,
+                            size: 15,
                           )
                         : Text(
                             widget.initials,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
                             ),
                           ),
               ),

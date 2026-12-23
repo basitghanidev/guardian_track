@@ -30,7 +30,7 @@ class _SafeZonesScreenState extends State<SafeZonesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add Client-Side Safe Zone'),
+        title: const Text('Add safe zone'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -38,10 +38,10 @@ class _SafeZonesScreenState extends State<SafeZonesScreen> {
               TextField(
                 controller: nameCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'Zone Name (e.g., Home, School)',
+                  labelText: 'Zone name (Home, School)',
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: latCtrl,
                 keyboardType: const TextInputType.numberWithOptions(
@@ -50,7 +50,7 @@ class _SafeZonesScreenState extends State<SafeZonesScreen> {
                 ),
                 decoration: const InputDecoration(labelText: 'Latitude'),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: lngCtrl,
                 keyboardType: const TextInputType.numberWithOptions(
@@ -59,11 +59,12 @@ class _SafeZonesScreenState extends State<SafeZonesScreen> {
                 ),
                 decoration: const InputDecoration(labelText: 'Longitude'),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: radiusCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Radius (meters)'),
+                decoration:
+                    const InputDecoration(labelText: 'Radius (meters)'),
               ),
             ],
           ),
@@ -75,7 +76,7 @@ class _SafeZonesScreenState extends State<SafeZonesScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Save Zone'),
+            child: const Text('Save zone'),
           ),
         ],
       ),
@@ -103,6 +104,7 @@ class _SafeZonesScreenState extends State<SafeZonesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
 
     return ListenableBuilder(
@@ -111,23 +113,44 @@ class _SafeZonesScreenState extends State<SafeZonesScreen> {
         final zones = widget.controller.safeZones;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Safe Zones (Local Geofences)')),
-          floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: AppTheme.teal,
-            foregroundColor: Colors.white,
-            onPressed: _showAddZoneDialog,
-            icon: const Icon(Icons.add_location_alt_rounded),
-            label: const Text('Add Zone'),
+          appBar: AppBar(
+            title: const Text('Safe zones'),
+            actions: [
+              TextButton.icon(
+                onPressed: _showAddZoneDialog,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Add zone'),
+              ),
+            ],
           ),
           body: zones.isEmpty
               ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'Safe zones are evaluated privately right on this device. Add "Home" or "School" to emit simple enter/exit events instead of relying on server-side tracking.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.x2l),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.fence_outlined,
+                              size: 36, color: p.inkMuted),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            'No safe zones yet',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Safe zones are checked locally on this phone so enter and exit events work privately.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          FilledButton(
+                            onPressed: _showAddZoneDialog,
+                            child: const Text('Add first zone'),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -135,53 +158,60 @@ class _SafeZonesScreenState extends State<SafeZonesScreen> {
               : Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 640),
-                    child: ListView.separated(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: zones.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, idx) {
-                        final z = zones[idx];
-                        return Card(
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor:
-                                  AppTheme.teal.withValues(alpha: 0.14),
-                              child: const Icon(
-                                Icons.fence_rounded,
-                                color: AppTheme.teal,
-                              ),
-                            ),
-                            title: Text(
-                              z.name,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            subtitle: Text(
-                              '${z.latitude.toStringAsFixed(5)}, ${z.longitude.toStringAsFixed(5)} • ${z.radiusMeters.toStringAsFixed(0)}m radius',
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Switch(
-                                  value: z.enabled,
-                                  onChanged: z.id == null
-                                      ? null
-                                      : (v) => widget.controller
-                                          .toggleSafeZone(z.id!, v),
-                                ),
-                                IconButton(
-                                  tooltip: 'Delete Zone',
-                                  icon: const Icon(Icons.delete_outline_rounded),
-                                  onPressed: z.id == null
-                                      ? null
-                                      : () => widget.controller
-                                          .deleteSafeZone(z.id!),
+                    child: ListView(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: p.surface,
+                            borderRadius: AppRadii.mdAll,
+                            border: Border.all(color: p.border),
+                          ),
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < zones.length; i++) ...[
+                                if (i > 0) Divider(height: 1, color: p.border),
+                                ListTile(
+                                  leading: Icon(Icons.fence_outlined,
+                                      color: p.accent, size: 20),
+                                  title: Text(zones[i].name),
+                                  subtitle: Text(
+                                    '${zones[i].latitude.toStringAsFixed(5)}, ${zones[i].longitude.toStringAsFixed(5)} (${zones[i].radiusMeters.toStringAsFixed(0)} m)',
+                                    style: AppTypography.numeric(
+                                      theme.textTheme.bodySmall ??
+                                          const TextStyle(),
+                                    ),
+                                  ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Switch(
+                                        value: zones[i].enabled,
+                                        onChanged: zones[i].id == null
+                                            ? null
+                                            : (v) => widget.controller
+                                                .toggleSafeZone(
+                                                    zones[i].id!, v),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Delete zone',
+                                        icon: const Icon(
+                                          Icons.delete_outline_rounded,
+                                          size: 20,
+                                        ),
+                                        onPressed: zones[i].id == null
+                                            ? null
+                                            : () => widget.controller
+                                                .deleteSafeZone(zones[i].id!),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
-                            ),
+                            ],
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
                 ),

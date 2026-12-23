@@ -54,6 +54,7 @@ class _TrackerHomeScreenState extends State<TrackerHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
 
     return ListenableBuilder(
@@ -75,13 +76,14 @@ class _TrackerHomeScreenState extends State<TrackerHomeScreen> {
 
         final settings = c.settings;
         final last = c.lastRecord;
+        final activeColor = c.isTrackingActive ? p.accent : p.offline;
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('GuardianTrack • Tracker'),
+            title: const Text('GuardianTrack'),
             actions: [
               IconButton(
-                tooltip: 'Vivo Setup Checklist',
+                tooltip: 'Vivo setup checklist',
                 icon: const Icon(Icons.checklist_rounded),
                 onPressed: () {
                   Navigator.push(
@@ -119,389 +121,390 @@ class _TrackerHomeScreenState extends State<TrackerHomeScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 680),
                   child: ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     children: [
-                      // Primary Sharing Status Card
+                      // Flat Instrument Status Panel (4px semantic left stripe, zero gradient)
                       Container(
-                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: c.isTrackingActive
-                                ? [AppTheme.navy, const Color(0xFF134E4A)]
-                                : [AppTheme.navy, AppTheme.navyLight],
-                          ),
-                          borderRadius: BorderRadius.circular(24),
+                          color: p.surface,
+                          borderRadius: AppRadii.mdAll,
+                          border: Border.all(color: p.border),
                         ),
+                        clipBehavior: Clip.antiAlias,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                StatusBadge(
-                                  type: c.isOnline
-                                      ? ConnectionBadgeType.online
-                                      : ConnectionBadgeType.offline,
-                                ),
-                                const Spacer(),
-                                BatteryIndicator(
-                                  level: c.batteryLevel,
-                                  compact: true,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              c.isTrackingActive
-                                  ? 'Location Sharing Active'
-                                  : 'Location Sharing Paused',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Sharing transparently with your authorized guardian (${settings?.parentPhone.isNotEmpty == true ? settings!.parentPhone : 'not set'}). Visible notification stays active while running.',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontSize: 13,
-                                height: 1.4,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: c.isTrackingActive
-                                          ? Colors.white.withValues(alpha: 0.16)
-                                          : AppTheme.tealBright,
-                                      foregroundColor: c.isTrackingActive
-                                          ? Colors.white
-                                          : AppTheme.navy,
-                                    ),
-                                    onPressed: c.isBusy
-                                        ? null
-                                        : () => c.toggleTracking(
-                                            !c.isTrackingActive),
-                                    icon: Icon(
-                                      c.isTrackingActive
-                                          ? Icons.pause_circle_outline_rounded
-                                          : Icons.play_arrow_rounded,
-                                    ),
-                                    label: Text(
-                                      c.isTrackingActive
-                                          ? 'Pause Sharing'
-                                          : 'Start Sharing',
+                            IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Container(width: 4, color: activeColor),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(AppSpacing.lg),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              StatusBadge(
+                                                type: c.isOnline
+                                                    ? ConnectionBadgeType.online
+                                                    : ConnectionBadgeType
+                                                        .offline,
+                                              ),
+                                              const Spacer(),
+                                              BatteryIndicator(
+                                                level: c.batteryLevel,
+                                                compact: true,
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: AppSpacing.md),
+                                          Text(
+                                            c.isTrackingActive
+                                                ? 'Location sharing active'
+                                                : 'Location sharing paused',
+                                            style:
+                                                theme.textTheme.headlineSmall,
+                                          ),
+                                          const SizedBox(height: AppSpacing.xs),
+                                          Text(
+                                            settings?.parentPhone.isNotEmpty ==
+                                                    true
+                                                ? 'Authorized guardian ${settings!.parentPhone}. Visible notification stays on while active.'
+                                                : 'Set an authorized guardian phone in Settings. Visible notification stays on while active.',
+                                            style: theme.textTheme.bodySmall,
+                                          ),
+                                          const SizedBox(height: AppSpacing.lg),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: FilledButton.icon(
+                                                  style: c.isTrackingActive
+                                                      ? FilledButton.styleFrom(
+                                                          backgroundColor: p.ink,
+                                                          foregroundColor:
+                                                              p.surface,
+                                                        )
+                                                      : null,
+                                                  onPressed: c.isBusy
+                                                      ? null
+                                                      : () => c.toggleTracking(
+                                                          !c.isTrackingActive),
+                                                  icon: Icon(
+                                                    c.isTrackingActive
+                                                        ? Icons.pause_rounded
+                                                        : Icons
+                                                            .play_arrow_rounded,
+                                                    size: 18,
+                                                  ),
+                                                  label: Text(
+                                                    c.isTrackingActive
+                                                        ? 'Pause sharing'
+                                                        : 'Start sharing',
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(
+                                                  width: AppSpacing.sm),
+                                              OutlinedButton(
+                                                style: OutlinedButton.styleFrom(
+                                                  minimumSize:
+                                                      const Size(44, 44),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 14,
+                                                  ),
+                                                ),
+                                                onPressed: c.isBusy
+                                                    ? null
+                                                    : () => c.syncNow(),
+                                                child: const Text('Sync now'),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                IconButton.filledTonal(
-                                  tooltip: 'Sync Location Now',
-                                  style: IconButton.styleFrom(
-                                    backgroundColor:
-                                        Colors.white.withValues(alpha: 0.14),
-                                    foregroundColor: Colors.white,
-                                    minimumSize: const Size(50, 50),
+                                ],
+                              ),
+                            ),
+                            Divider(height: 1, color: p.border),
+                            // Inline 4-cell hairline telemetry ledger
+                            IntrinsicHeight(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: MetricTile(
+                                      icon: Icons.schedule_outlined,
+                                      label: 'Last fix',
+                                      value: TimeFormatter.relative(
+                                          last?.timestamp),
+                                    ),
                                   ),
-                                  onPressed: c.isBusy ? null : () => c.syncNow(),
-                                  icon: const Icon(Icons.my_location_rounded),
-                                ),
-                              ],
+                                  VerticalDivider(width: 1, color: p.border),
+                                  Expanded(
+                                    child: MetricTile(
+                                      icon: Icons.cloud_upload_outlined,
+                                      label: 'Queue',
+                                      value: '${c.offlineQueueCount}',
+                                      accentColor: c.offlineQueueCount > 0
+                                          ? p.offline
+                                          : p.online,
+                                    ),
+                                  ),
+                                  VerticalDivider(width: 1, color: p.border),
+                                  Expanded(
+                                    child: MetricTile(
+                                      icon: Icons.gps_fixed_rounded,
+                                      label: 'Accuracy',
+                                      value: last != null
+                                          ? '${last.accuracy.toStringAsFixed(0)} m'
+                                          : '--',
+                                    ),
+                                  ),
+                                  VerticalDivider(width: 1, color: p.border),
+                                  const Expanded(
+                                    child: MetricTile(
+                                      icon: Icons.auto_delete_outlined,
+                                      label: 'Retention',
+                                      value: '7 d',
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.md),
 
-                      // Pairing ID quick copy banner
-                      Card(
-                        child: ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(9),
-                            decoration: BoxDecoration(
-                              color: AppTheme.sky.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.qr_code_2_rounded,
-                              color: AppTheme.sky,
-                            ),
-                          ),
-                          title: Text(
-                            settings?.deviceId ?? '--',
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          subtitle: Text(
-                            'SMS Keyword: ${settings?.triggerKeyword ?? '#LOC#'} • ${c.isFirebaseReady ? 'Cloud Connected' : 'Local / SMS Mode'}',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          trailing: IconButton(
-                            tooltip: 'Copy Device ID',
-                            icon: const Icon(Icons.copy_rounded),
-                            onPressed: () {
-                              Clipboard.setData(
-                                ClipboardData(text: settings?.deviceId ?? ''),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Device ID copied.'),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Telemetry grid
-                      Row(
-                        children: [
-                          Expanded(
-                            child: MetricTile(
-                              icon: Icons.schedule_rounded,
-                              label: 'Last Fix',
-                              value: TimeFormatter.relative(last?.timestamp),
-                              accentColor: AppTheme.teal,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: MetricTile(
-                              icon: Icons.cloud_upload_outlined,
-                              label: 'Offline Queue',
-                              value: '${c.offlineQueueCount} pts',
-                              accentColor: c.offlineQueueCount > 0
-                                  ? AppTheme.amber
-                                  : AppTheme.success,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: MetricTile(
-                              icon: Icons.gps_fixed_rounded,
-                              label: 'Accuracy',
-                              value: last != null
-                                  ? '${last.accuracy.toStringAsFixed(0)} m'
-                                  : '--',
-                              accentColor: AppTheme.sky,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: MetricTile(
-                              icon: Icons.auto_delete_outlined,
-                              label: 'Auto-Clean',
-                              value: '7 days',
-                              accentColor: Colors.blueGrey,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      // SOS & Check-In actions
+                      // Safety actions row
                       Row(
                         children: [
                           Expanded(
                             child: FilledButton.icon(
                               style: FilledButton.styleFrom(
-                                backgroundColor: AppTheme.danger,
+                                backgroundColor: p.danger,
+                                foregroundColor: Colors.white,
                               ),
                               onPressed: c.isBusy
                                   ? null
                                   : () => c.sendSosCheckIn(isSos: true),
-                              icon: const Icon(Icons.sos_rounded),
-                              label: const Text('Send SOS Alert'),
+                              icon: const Icon(Icons.sos_rounded, size: 18),
+                              label: const Text('Send SOS alert'),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: c.isBusy
                                   ? null
                                   : () => c.sendSosCheckIn(isSos: false),
-                              icon: const Icon(Icons.check_circle_outline_rounded),
-                              label: const Text('I’m Safe Check-in'),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Vivo Checklist Card
-                      Card(
-                        child: ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(9),
-                            decoration: BoxDecoration(
-                              color: AppTheme.amber.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.battery_saver_rounded,
-                              color: AppTheme.amber,
-                            ),
-                          ),
-                          title: const Text(
-                            'Vivo / Funtouch OS Reliability Checklist',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          subtitle: Text(
-                            c.isIgnoringBatteryOpt
-                                ? 'Battery optimization disabled. Check Autostart & tray lock.'
-                                : 'Tap to configure battery, Autostart & restricted settings.',
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => VivoSetupScreen(controller: c),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Security & Joint Oversight quick actions
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        QrPairingScreen(controller: c),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                              label: const Text('Pair QR'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        SafeZonesScreen(controller: c),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.fence_rounded, size: 18),
-                              label: Text('Zones (${c.safeZones.length})'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        AuditLogScreen(controller: c),
-                                  ),
-                                );
-                              },
                               icon: const Icon(
-                                Icons.fact_check_outlined,
+                                Icons.check_circle_outline_rounded,
                                 size: 18,
                               ),
-                              label: const Text('Audit'),
+                              label: const Text('Send check-in'),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.xl),
 
-                      // Parent Messages section
-                      Text(
-                        'Messages from Guardian',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                      // Controls & Tools section (single hairline-divided panel)
+                      Text('Device setup and tools',
+                          style: theme.textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.sm),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: p.surface,
+                          borderRadius: AppRadii.mdAll,
+                          border: Border.all(color: p.border),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      if (c.messages.isEmpty)
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.inbox_outlined,
-                                  color: theme.colorScheme.onSurfaceVariant,
+                        child: Column(
+                          children: [
+                            ListTile(
+                              leading: const Icon(Icons.qr_code_2_rounded,
+                                  size: 20),
+                              title: Text(
+                                settings?.deviceId ?? '--',
+                                style: AppTypography.numeric(
+                                  theme.textTheme.titleSmall ??
+                                      const TextStyle(),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    c.isFirebaseReady
-                                        ? 'No messages yet. Urgent family alerts from your guardian will appear here immediately.'
-                                        : 'Drop in google-services.json to enable live cloud messages. SMS alerts already work.',
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else
-                        for (final msg in c.messages.take(10))
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Card(
-                              child: ListTile(
-                                leading: Icon(
-                                  msg.isUrgent
-                                      ? Icons.priority_high_rounded
-                                      : Icons.message_outlined,
-                                  color: msg.isUrgent
-                                      ? AppTheme.danger
-                                      : AppTheme.sky,
-                                ),
-                                title: Text(
-                                  msg.title,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  '${msg.body}\n${TimeFormatter.relative(msg.timestamp)}',
-                                ),
-                                isThreeLine: true,
-                                trailing: msg.senderRole == 'parent' &&
-                                        !msg.acknowledged
-                                    ? TextButton(
-                                        onPressed: () =>
-                                            c.acknowledgeMessage(msg),
-                                        child: const Text('Got it'),
-                                      )
-                                    : const Icon(
-                                        Icons.done_all_rounded,
-                                        color: AppTheme.success,
-                                        size: 18,
-                                      ),
+                              ),
+                              subtitle: Text(
+                                'Keyword ${settings?.triggerKeyword ?? '#LOC#'}, ${c.isFirebaseReady ? 'cloud ready' : 'local/SMS mode'}',
+                              ),
+                              trailing: IconButton(
+                                tooltip: 'Copy device ID',
+                                icon: const Icon(Icons.copy_rounded, size: 18),
+                                onPressed: () {
+                                  Clipboard.setData(
+                                    ClipboardData(
+                                        text: settings?.deviceId ?? ''),
+                                  );
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Device ID copied'),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
-                          ),
+                            Divider(height: 1, color: p.border),
+                            ListTile(
+                              leading: Icon(
+                                Icons.battery_saver_outlined,
+                                size: 20,
+                                color: c.isIgnoringBatteryOpt
+                                    ? p.online
+                                    : p.offline,
+                              ),
+                              title: const Text('Vivo / Funtouch OS checklist'),
+                              subtitle: Text(
+                                c.isIgnoringBatteryOpt
+                                    ? 'Battery exemption active. Review Autostart and tray lock.'
+                                    : 'Configure battery, Autostart, and restricted settings.',
+                              ),
+                              trailing:
+                                  const Icon(Icons.chevron_right_rounded),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      VivoSetupScreen(controller: c),
+                                ),
+                              ),
+                            ),
+                            Divider(height: 1, color: p.border),
+                            ListTile(
+                              leading:
+                                  const Icon(Icons.qr_code_rounded, size: 20),
+                              title: const Text('Pair guardian with QR'),
+                              subtitle: const Text(
+                                'Share pairing code and 256-bit key for E2EE and signed SMS.',
+                              ),
+                              trailing:
+                                  const Icon(Icons.chevron_right_rounded),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      QrPairingScreen(controller: c),
+                                ),
+                              ),
+                            ),
+                            Divider(height: 1, color: p.border),
+                            ListTile(
+                              leading:
+                                  const Icon(Icons.fence_outlined, size: 20),
+                              title: Text(
+                                  'Safe zones (${c.safeZones.length})'),
+                              subtitle: const Text(
+                                'Local geofences evaluated privately on this phone.',
+                              ),
+                              trailing:
+                                  const Icon(Icons.chevron_right_rounded),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      SafeZonesScreen(controller: c),
+                                ),
+                              ),
+                            ),
+                            Divider(height: 1, color: p.border),
+                            ListTile(
+                              leading: const Icon(
+                                Icons.fact_check_outlined,
+                                size: 20,
+                              ),
+                              title: const Text('Access audit log'),
+                              subtitle: Text(
+                                '${c.auditLogs.length} recorded SMS, safe-zone, and security events.',
+                              ),
+                              trailing:
+                                  const Icon(Icons.chevron_right_rounded),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      AuditLogScreen(controller: c),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+
+                      // Guardian Messages
+                      Text('Messages from guardian',
+                          style: theme.textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.sm),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: p.surface,
+                          borderRadius: AppRadii.mdAll,
+                          border: Border.all(color: p.border),
+                        ),
+                        child: c.messages.isEmpty
+                            ? Padding(
+                                padding: const EdgeInsets.all(AppSpacing.lg),
+                                child: Text(
+                                  c.isFirebaseReady
+                                      ? 'No messages yet. Alerts sent by your guardian will appear here.'
+                                      : 'Configure Firebase to receive live cloud messages. SMS alerts already work.',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              )
+                            : Column(
+                                children: [
+                                  for (var i = 0;
+                                      i < c.messages.take(10).length;
+                                      i++) ...[
+                                    if (i > 0)
+                                      Divider(height: 1, color: p.border),
+                                    ListTile(
+                                      leading: Icon(
+                                        c.messages[i].isUrgent
+                                            ? Icons.priority_high_rounded
+                                            : Icons.message_outlined,
+                                        color: c.messages[i].isUrgent
+                                            ? p.danger
+                                            : p.sms,
+                                        size: 20,
+                                      ),
+                                      title: Text(c.messages[i].title),
+                                      subtitle: Text(
+                                        '${c.messages[i].body}\n${TimeFormatter.relative(c.messages[i].timestamp)}',
+                                      ),
+                                      isThreeLine: true,
+                                      trailing:
+                                          c.messages[i].senderRole ==
+                                                      'parent' &&
+                                                  !c.messages[i].acknowledged
+                                              ? TextButton(
+                                                  onPressed: () =>
+                                                      c.acknowledgeMessage(
+                                                          c.messages[i]),
+                                                  child:
+                                                      const Text('Mark read'),
+                                                )
+                                              : Icon(
+                                                  Icons.done_all_rounded,
+                                                  color: p.online,
+                                                  size: 18,
+                                                ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                      ),
                     ],
                   ),
                 ),

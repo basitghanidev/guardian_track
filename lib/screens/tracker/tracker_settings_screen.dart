@@ -54,54 +54,52 @@ class _TrackerSettingsScreenState extends State<TrackerSettingsScreen> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tracker settings saved.')),
+      const SnackBar(content: Text('Settings saved')),
     );
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Tracker Settings')),
+      appBar: AppBar(title: const Text('Tracker settings')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Text('Device pairing', style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Device Display Name',
-                      prefixIcon: Icon(Icons.badge_outlined),
-                    ),
+                    decoration:
+                        const InputDecoration(labelText: 'Device display name'),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _deviceIdController,
                     decoration: InputDecoration(
-                      labelText: 'Pairing Device ID',
+                      labelText: 'Pairing device ID',
                       helperText: 'Enter this exact ID in Parent / Viewer Mode.',
-                      prefixIcon: const Icon(Icons.qr_code_rounded),
                       suffixIcon: IconButton(
-                        tooltip: 'Copy Device ID',
-                        icon: const Icon(Icons.copy_rounded),
+                        tooltip: 'Copy device ID',
+                        icon: const Icon(Icons.copy_rounded, size: 18),
                         onPressed: () {
                           Clipboard.setData(
                             ClipboardData(text: _deviceIdController.text.trim()),
                           );
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Device ID copied to clipboard.'),
-                            ),
+                            const SnackBar(content: Text('Device ID copied')),
                           );
                         },
                       ),
@@ -109,38 +107,31 @@ class _TrackerSettingsScreenState extends State<TrackerSettingsScreen> {
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _parentPhoneController,
                     keyboardType: TextInputType.phone,
                     decoration: const InputDecoration(
-                      labelText: 'Authorized Guardian Phone',
-                      prefixIcon: Icon(Icons.phone_outlined),
+                      labelText: 'Authorized guardian phone',
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _keywordController,
-                    decoration: const InputDecoration(
-                      labelText: 'SMS Trigger Keyword',
-                      prefixIcon: Icon(Icons.sms_outlined),
-                    ),
+                    decoration:
+                        const InputDecoration(labelText: 'SMS trigger keyword'),
                   ),
-                  const SizedBox(height: 20),
-                  FilledButton.icon(
+                  const SizedBox(height: AppSpacing.lg),
+                  FilledButton(
                     onPressed: _save,
-                    icon: const Icon(Icons.save_rounded),
-                    label: const Text('Save Settings'),
+                    child: const Text('Save settings'),
                   ),
-                  const SizedBox(height: 24),
-                  const Divider(),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Cryptography & Privacy (OWASP MASVS)',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  const SizedBox(height: AppSpacing.x2l),
+                  Divider(height: 1, color: p.border),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Security and privacy',
+                      style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.xs),
                   ListenableBuilder(
                     listenable: widget.controller,
                     builder: (context, _) {
@@ -151,16 +142,16 @@ class _TrackerSettingsScreenState extends State<TrackerSettingsScreen> {
                             contentPadding: EdgeInsets.zero,
                             title: const Text('Strict HMAC-SHA256 + TOTP SMS'),
                             subtitle: const Text(
-                              'Reject unsigned legacy #LOC# messages. Requires QR pairing.',
+                              'Reject unsigned legacy #LOC# pings. Requires QR pairing.',
                             ),
                             value: s?.strictCryptoSms ?? false,
                             onChanged: widget.controller.setStrictCryptoSms,
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('End-to-End Encrypt Cloud Data'),
+                            title: const Text('End-to-end encrypt cloud data'),
                             subtitle: const Text(
-                              'Encrypts coordinates and alerts with AES-256-GCM before Firestore upload.',
+                              'Encrypts coordinates and alerts with AES-256-GCM before upload.',
                             ),
                             value: s?.e2eeEnabled ?? false,
                             onChanged: widget.controller.setE2eeEnabled,
@@ -169,39 +160,31 @@ class _TrackerSettingsScreenState extends State<TrackerSettingsScreen> {
                       );
                     },
                   ),
-                  const Divider(),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Storage & Maintenance',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
+                  const SizedBox(height: AppSpacing.md),
+                  Divider(height: 1, color: p.border),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Storage and role', style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.md),
+                  OutlinedButton(
                     onPressed: () async {
                       await widget.controller.clearLocalCache();
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Local offline cache cleared.'),
+                          content: Text('Local history cache cleared'),
                         ),
                       );
                     },
-                    icon: const Icon(Icons.cleaning_services_outlined),
-                    label: const Text('Clear Local Cached History'),
+                    child: const Text('Clear local cached history'),
                   ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
+                  const SizedBox(height: AppSpacing.sm),
+                  OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.danger,
-                      side: BorderSide(
-                        color: AppTheme.danger.withValues(alpha: 0.4),
-                      ),
+                      foregroundColor: p.danger,
+                      side: BorderSide(color: p.danger.withValues(alpha: 0.4)),
                     ),
                     onPressed: widget.onSwitchRole,
-                    icon: const Icon(Icons.swap_horiz_rounded),
-                    label: const Text('Switch Device Role'),
+                    child: const Text('Switch device role'),
                   ),
                 ],
               ),

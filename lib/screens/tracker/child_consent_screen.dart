@@ -55,7 +55,7 @@ class _ChildConsentScreenState extends State<ChildConsentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Please confirm the transparent location-sharing acknowledgment.',
+            'Confirm the location-sharing notice before continuing.',
           ),
         ),
       );
@@ -73,13 +73,15 @@ class _ChildConsentScreenState extends State<ChildConsentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
     final deviceId = widget.controller.settings?.deviceId ?? '';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Child / Tracker Setup'),
+        title: const Text('Child / Tracker setup'),
         leading: IconButton(
+          tooltip: 'Back to role selection',
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: widget.onBackToRoles,
         ),
@@ -87,77 +89,74 @@ class _ChildConsentScreenState extends State<ChildConsentScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: const BoxConstraints(maxWidth: 540),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Flat left-accent notice strip
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppSpacing.lg),
                       decoration: BoxDecoration(
-                        color: AppTheme.teal.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: AppTheme.teal.withValues(alpha: 0.3),
+                        color: p.surface,
+                        borderRadius: AppRadii.mdAll,
+                        border: Border.all(color: p.border),
+                      ),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Container(
+                              width: 3,
+                              decoration: BoxDecoration(
+                                color: p.accent,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Transparent sharing notice',
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    'This phone displays a visible notification while sharing location and whenever an SMS location request from the guardian number is answered. You can pause sharing anytime.',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.shield_outlined,
-                            color: AppTheme.teal,
-                            size: 28,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Transparent Family Safety Notice',
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'This device will visibly show a notification whenever location sharing is active or when an SMS location request from the authorized guardian is answered. You can pause sharing at any time.',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.x2l),
                     TextFormField(
                       controller: _nameController,
                       decoration: const InputDecoration(
-                        labelText: 'Device Display Name',
-                        hintText: 'e.g., Ali’s Vivo Phone',
-                        prefixIcon: Icon(Icons.badge_outlined),
+                        labelText: 'Device display name',
+                        hintText: 'Ali Vivo phone',
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty)
                           ? 'Enter a display name'
                           : null,
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppSpacing.lg),
                     TextFormField(
                       controller: _parentPhoneController,
                       keyboardType: TextInputType.phone,
                       decoration: const InputDecoration(
-                        labelText: 'Authorized Guardian Phone Number',
+                        labelText: 'Authorized guardian phone number',
                         hintText: '+923001234567',
                         helperText:
-                            'Only this number can trigger the offline SMS location reply.',
-                        prefixIcon: Icon(Icons.phone_outlined),
+                            'Only this number can trigger offline SMS replies.',
                       ),
                       validator: (v) {
                         final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
@@ -167,56 +166,49 @@ class _ChildConsentScreenState extends State<ChildConsentScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppSpacing.lg),
                     TextFormField(
                       controller: _keywordController,
                       decoration: const InputDecoration(
-                        labelText: 'SMS Trigger Keyword',
+                        labelText: 'Offline SMS trigger keyword',
                         hintText: '#LOC#',
                         helperText:
-                            'Default is #LOC#. Works with cellular signal and zero internet.',
-                        prefixIcon: Icon(Icons.sms_outlined),
+                            'Works with cellular signal and no internet. Can be upgraded to signed HMAC+TOTP after pairing.',
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty)
                           ? 'Enter a trigger keyword'
                           : null,
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppSpacing.lg),
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
+                      ),
                       decoration: BoxDecoration(
-                        color: theme.cardTheme.color,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFFCBD5E1).withValues(alpha: 0.7),
-                        ),
+                        color: p.sunken,
+                        borderRadius: AppRadii.smAll,
+                        border: Border.all(color: p.border),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.qr_code_rounded, size: 22),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Pairing Device ID',
-                                  style: theme.textTheme.labelSmall,
-                                ),
-                                Text(
-                                  deviceId,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.4,
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            'Pairing device ID',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          const Spacer(),
+                          Text(
+                            deviceId,
+                            style: AppTypography.numeric(
+                              theme.textTheme.titleSmall ?? const TextStyle(),
+                              color: p.ink,
+                              letterSpacing: 0.2,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     CheckboxListTile(
                       value: _consentChecked,
                       onChanged: (val) =>
@@ -224,27 +216,26 @@ class _ChildConsentScreenState extends State<ChildConsentScreen> {
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
                       title: Text(
-                        'I understand and agree that this phone will share its location, battery level, and SMS location replies with the authorized guardian listed above.',
+                        'I understand this device will share GPS coordinates, battery level, and SMS replies with the authorized guardian listed above.',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          height: 1.35,
+                          color: p.ink,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    FilledButton.icon(
+                    const SizedBox(height: AppSpacing.xl),
+                    FilledButton(
                       onPressed: _submitting ? null : _submit,
-                      icon: _submitting
-                          ? const SizedBox(
+                      child: _submitting
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: p.onAccent,
                               ),
                             )
-                          : const Icon(Icons.check_rounded),
-                      label: const Text('Grant Permissions & Continue'),
+                          : const Text('Grant permissions and continue'),
                     ),
                   ],
                 ),

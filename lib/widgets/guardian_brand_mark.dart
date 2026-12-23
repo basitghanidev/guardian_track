@@ -11,7 +11,7 @@ class GuardianBrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.24),
+      borderRadius: BorderRadius.circular(AppRadii.sm + (size > 40 ? 2 : 0)),
       child: SizedBox(
         width: size,
         height: size,

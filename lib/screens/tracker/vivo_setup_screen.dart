@@ -39,10 +39,11 @@ class _VivoSetupScreenState extends State<VivoSetupScreen>
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+    final theme = Theme.of(context);
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Vivo / Funtouch OS Setup'),
-      ),
+      appBar: AppBar(title: const Text('Vivo / Funtouch OS setup')),
       body: ListenableBuilder(
         listenable: widget.controller,
         builder: (context, _) {
@@ -55,44 +56,38 @@ class _VivoSetupScreenState extends State<VivoSetupScreen>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: (isVivo ? AppTheme.teal : AppTheme.sky)
-                          .withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: (isVivo ? AppTheme.teal : AppTheme.sky)
-                            .withValues(alpha: 0.3),
-                      ),
+                      color: p.surface,
+                      borderRadius: AppRadii.mdAll,
+                      border: Border.all(color: p.border),
                     ),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
-                          Icons.smartphone_rounded,
-                          color: isVivo ? AppTheme.teal : AppTheme.sky,
-                          size: 28,
+                          Icons.smartphone_outlined,
+                          color: isVivo ? p.accent : p.sms,
+                          size: 20,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 isVivo
-                                    ? 'Vivo / iQOO Device Detected'
-                                    : 'Detected Manufacturer: ${c.manufacturer}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 15,
-                                ),
+                                    ? 'Vivo / iQOO device detected'
+                                    : 'Detected manufacturer: ${c.manufacturer}',
+                                style: theme.textTheme.titleSmall,
                               ),
-                              const SizedBox(height: 3),
-                              const Text(
-                                'Complete these standard Android settings so Funtouch OS does not pause the visible family safety service in the background.',
-                                style: TextStyle(fontSize: 12.5, height: 1.35),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                'Complete these standard system settings so background optimization does not stop the visible safety service.',
+                                style: theme.textTheme.bodySmall,
                               ),
                             ],
                           ),
@@ -100,68 +95,81 @@ class _VivoSetupScreenState extends State<VivoSetupScreen>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  _SetupStepCard(
-                    stepNumber: '1',
-                    title: 'Grant Core Permissions',
-                    description:
-                        'Enable Location ("Allow all the time"), SMS, and Notifications so online sync and offline SMS fallback work reliably.',
-                    completed: perms?.allGranted ?? false,
-                    buttonLabel: perms?.allGranted == true
-                        ? 'Permissions Active'
-                        : 'Request Permissions',
-                    onPressed: c.requestAllPermissions,
-                  ),
-                  const SizedBox(height: 12),
-                  _SetupStepCard(
-                    stepNumber: '2',
-                    title: 'Allow Restricted Settings (Android 13–15)',
-                    description:
-                        'For sideloaded APKs: open App Info → tap the three dots (⋮) in the top-right → tap "Allow restricted settings" so SMS permissions stay enabled.',
-                    completed: perms?.sms ?? false,
-                    buttonLabel: 'Open App Info Settings',
-                    onPressed: c.openAppInfo,
-                  ),
-                  const SizedBox(height: 12),
-                  _SetupStepCard(
-                    stepNumber: '3',
-                    title: 'Disable Battery Optimization',
-                    description:
-                        'Allow GuardianTrack to ignore aggressive Doze limits so 2-minute sync cycles and GPS wakeups work on standby.',
-                    completed: c.isIgnoringBatteryOpt,
-                    buttonLabel: c.isIgnoringBatteryOpt
-                        ? 'Optimization Ignored'
-                        : 'Request Battery Exemption',
-                    onPressed: c.openBatteryOptimization,
-                  ),
-                  const SizedBox(height: 12),
-                  _SetupStepCard(
-                    stepNumber: '4',
-                    title: 'Enable Autostart in Vivo iManager',
-                    description:
-                        'Open Vivo iManager (or Settings → Apps → Autostart) and toggle ON GuardianTrack so it resumes smoothly after reboots.',
-                    completed: false,
-                    manualHint: 'Manual step inside Vivo iManager',
-                    buttonLabel: 'Open Autostart Settings',
-                    onPressed: c.openVivoAutostart,
-                  ),
-                  const SizedBox(height: 12),
-                  _SetupStepCard(
-                    stepNumber: '5',
-                    title: 'High Background Power Usage',
-                    description:
-                        'Inside App Info → Battery → select "High background power consumption" / "Unrestricted" so Funtouch OS does not kill the service when the screen is off.',
-                    completed: false,
-                    manualHint: 'Manual step inside App Info → Battery',
-                    buttonLabel: 'Open App Info → Battery',
-                    onPressed: c.openAppInfo,
-                  ),
-                  const SizedBox(height: 12),
-                  const _StaticInstructionCard(
-                    stepNumber: '6',
-                    title: 'Lock App in Recent Apps Tray',
-                    description:
-                        'Open the Recent Apps switcher, swipe/tap the arrow on GuardianTrack’s card, and tap the Lock icon so clearing recent apps keeps sharing active.',
+                  const SizedBox(height: AppSpacing.lg),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: AppRadii.mdAll,
+                      border: Border.all(color: p.border),
+                    ),
+                    child: Column(
+                      children: [
+                        _StepRow(
+                          number: '1',
+                          title: 'Grant core permissions',
+                          description:
+                              'Allow location ("All the time"), SMS, and notifications for online sync and offline SMS fallback.',
+                          completed: perms?.allGranted ?? false,
+                          buttonLabel: perms?.allGranted == true
+                              ? 'Permissions active'
+                              : 'Request permissions',
+                          onPressed: c.requestAllPermissions,
+                        ),
+                        Divider(height: 1, color: p.border),
+                        _StepRow(
+                          number: '2',
+                          title: 'Allow restricted settings (Android 13–15)',
+                          description:
+                              'For sideloaded APKs: open App Info, tap the top-right menu, and select "Allow restricted settings".',
+                          completed: perms?.sms ?? false,
+                          buttonLabel: 'Open app info',
+                          onPressed: c.openAppInfo,
+                        ),
+                        Divider(height: 1, color: p.border),
+                        _StepRow(
+                          number: '3',
+                          title: 'Disable battery optimization',
+                          description:
+                              'Exempt GuardianTrack from Doze limits so sync intervals and GPS wakeups run reliably on standby.',
+                          completed: c.isIgnoringBatteryOpt,
+                          buttonLabel: c.isIgnoringBatteryOpt
+                              ? 'Exemption active'
+                              : 'Request exemption',
+                          onPressed: c.openBatteryOptimization,
+                        ),
+                        Divider(height: 1, color: p.border),
+                        _StepRow(
+                          number: '4',
+                          title: 'Enable Autostart in Vivo iManager',
+                          description:
+                              'Toggle GuardianTrack ON inside iManager or Settings, Apps, Autostart so it resumes cleanly after reboots.',
+                          completed: false,
+                          note: 'Manual step inside Vivo iManager',
+                          buttonLabel: 'Open Autostart',
+                          onPressed: c.openVivoAutostart,
+                        ),
+                        Divider(height: 1, color: p.border),
+                        _StepRow(
+                          number: '5',
+                          title: 'Set high background power usage',
+                          description:
+                              'Under App Info, Battery, select "High background power consumption" or "Unrestricted".',
+                          completed: false,
+                          note: 'Manual step inside App Info, Battery',
+                          buttonLabel: 'Open battery info',
+                          onPressed: c.openAppInfo,
+                        ),
+                        Divider(height: 1, color: p.border),
+                        _StepRow(
+                          number: '6',
+                          title: 'Lock app in Recent Apps',
+                          description:
+                              'Open Recent Apps, tap the menu arrow on GuardianTrack, and tap the lock icon so clearing RAM does not close it.',
+                          completed: false,
+                          note: 'Manual gesture in Recent Apps switcher',
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -173,157 +181,96 @@ class _VivoSetupScreenState extends State<VivoSetupScreen>
   }
 }
 
-class _SetupStepCard extends StatelessWidget {
-  const _SetupStepCard({
-    required this.stepNumber,
+class _StepRow extends StatelessWidget {
+  const _StepRow({
+    required this.number,
     required this.title,
     required this.description,
     required this.completed,
-    required this.buttonLabel,
-    required this.onPressed,
-    this.manualHint,
+    this.note,
+    this.buttonLabel,
+    this.onPressed,
   });
 
-  final String stepNumber;
+  final String number;
   final String title;
   final String description;
   final bool completed;
-  final String buttonLabel;
-  final VoidCallback onPressed;
-  final String? manualHint;
+  final String? note;
+  final String? buttonLabel;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
-    final accent = completed ? AppTheme.success : AppTheme.teal;
+    final markerColor = completed ? p.online : p.accent;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: completed ? p.online.withValues(alpha: 0.12) : p.sunken,
+              borderRadius: BorderRadius.circular(AppRadii.xs),
+              border: Border.all(
+                color: completed ? p.online : p.borderStrong,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: completed
+                ? Icon(Icons.check_rounded, size: 15, color: p.online)
+                : Text(
+                    number,
+                    style: AppTypography.numeric(
+                      const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      color: markerColor,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 15,
-                  backgroundColor: accent.withValues(alpha: 0.16),
-                  child: completed
-                      ? const Icon(
-                          Icons.check_rounded,
-                          size: 18,
-                          color: AppTheme.success,
-                        )
-                      : Text(
-                          stepNumber,
-                          style: TextStyle(
-                            color: accent,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              description,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
-            if (manualHint != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                manualHint!,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: AppTheme.amber,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: onPressed,
-              icon: Icon(
-                completed ? Icons.verified_rounded : Icons.open_in_new_rounded,
-                size: 18,
-              ),
-              label: Text(buttonLabel),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StaticInstructionCard extends StatelessWidget {
-  const _StaticInstructionCard({
-    required this.stepNumber,
-    required this.title,
-    required this.description,
-  });
-
-  final String stepNumber;
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              radius: 15,
-              backgroundColor: AppTheme.sky.withValues(alpha: 0.16),
-              child: Text(
-                stepNumber,
-                style: const TextStyle(
-                  color: AppTheme.sky,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                Text(title, style: theme.textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
+                Text(description, style: theme.textTheme.bodySmall),
+                if (note != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
-                    title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    description,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      height: 1.4,
+                    note!,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: p.offline,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
-              ),
+                if (buttonLabel != null && onPressed != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                      ),
+                      onPressed: onPressed,
+                      child: Text(buttonLabel!),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

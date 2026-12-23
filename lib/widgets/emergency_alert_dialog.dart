@@ -16,53 +16,56 @@ class EmergencyAlertDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = message.isUrgent ? AppTheme.danger : AppTheme.sky;
+    final p = context.palette;
+    final accent = message.isUrgent ? p.danger : p.sms;
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      icon: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.14),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          message.isUrgent
-              ? Icons.notification_important_rounded
-              : Icons.message_rounded,
-          color: accent,
-          size: 30,
-        ),
-      ),
-      title: Text(
-        message.title,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontWeight: FontWeight.w800),
+      titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+      contentPadding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+      title: Row(
+        children: [
+          Icon(
+            message.isUrgent
+                ? Icons.notification_important_rounded
+                : Icons.message_outlined,
+            color: accent,
+            size: 22,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message.title,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+        ],
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             message.body,
-            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 12),
           Text(
-            'From Guardian • ${TimeFormatter.clock(message.timestamp)}',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+            'From guardian, ${TimeFormatter.clock(message.timestamp)}',
+            style: AppTypography.numeric(
+              Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+              color: p.inkMuted,
+            ),
           ),
         ],
       ),
       actions: [
-        FilledButton.icon(
+        FilledButton(
           style: FilledButton.styleFrom(backgroundColor: accent),
           onPressed: onAcknowledge,
-          icon: const Icon(Icons.check_circle_outline_rounded),
-          label: const Text('I Read This Message'),
+          child: const Text('Mark as read'),
         ),
       ],
     );

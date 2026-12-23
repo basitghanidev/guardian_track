@@ -9,7 +9,10 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.44+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.12+-0175C2?logo=dart&logoColor=white)](https://dart.dev)
 [![Android](https://img.shields.io/badge/Android-SDK%2024--37-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![Web Demo](https://img.shields.io/badge/Live%20Web%20Viewer-GitHub%20Pages-0B6E5B?logo=githubpages&logoColor=white)](https://basitghanidev.github.io/guardian_track/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0D9488.svg)](LICENSE)
+
+**[Open Live Web Command Viewer](https://basitghanidev.github.io/guardian_track/)** · **[Design System (`DESIGN.md`)](DESIGN.md)** · **[Firebase Setup](FIREBASE_SETUP.md)**
 
 </div>
 
@@ -51,6 +54,14 @@
 - **Backup Exclusion (`MASVS-STORAGE`):** `android:allowBackup="false"` plus explicit `backup_rules.xml` and `data_extraction_rules.xml` excluding SQLite databases and SharedPreferences from backups.
 - **Hardened Firestore Rules:** Default-deny `firestore.rules` requiring `request.auth != null` and `memberUids` membership.
 - **Joint-Oversight Audit Log:** Records accepted, rejected, and rate-limited SMS requests, geofence transitions, low-battery beacons, and security toggles right on the tracked phone.
+
+---
+
+## Live Web Viewer (GitHub Pages)
+The Parent / Viewer Command Dashboard is deployed automatically via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
+- **URL:** `https://basitghanidev.github.io/guardian_track/`
+- Works immediately with the **2-device interactive Demo Fleet**, **Route Playback**, **4 map layers (Street / Dark / Minimal / Terrain)**, **CSV export**, and **Paste `LOC:` SMS Reply**.
+- To connect live Firestore cloud sync on GitHub Pages, add the 6 `FIREBASE_WEB_*` values under **Repository Settings → Secrets and variables → Actions**.
 
 ---
 

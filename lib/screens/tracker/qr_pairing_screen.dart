@@ -15,6 +15,7 @@ class QrPairingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
 
     return ListenableBuilder(
@@ -25,21 +26,21 @@ class QrPairingScreen extends StatelessWidget {
         final settings = controller.settings;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Secure QR Pairing')),
+          appBar: AppBar(title: const Text('Pair guardian with QR')),
           body: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: const BoxConstraints(maxWidth: 480),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(AppSpacing.x2l),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        borderRadius: AppRadii.mdAll,
+                        border: Border.all(color: p.border),
                       ),
                       child: Column(
                         children: [
@@ -47,45 +48,38 @@ class QrPairingScreen extends StatelessWidget {
                             QrImageView(
                               data: encoded,
                               version: QrVersions.auto,
-                              size: 220,
+                              size: 210,
                               backgroundColor: Colors.white,
                             ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: AppSpacing.md),
                           Text(
-                            settings?.childName ?? 'Family Device',
+                            settings?.childName ?? 'Family device',
                             style: const TextStyle(
-                              color: AppTheme.navy,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF111613),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
-                            'ID: ${settings?.deviceId ?? '--'}',
-                            style: const TextStyle(
-                              color: Color(0xFF475569),
-                              fontWeight: FontWeight.w600,
+                            settings?.deviceId ?? '--',
+                            style: AppTypography.numeric(
+                              const TextStyle(
+                                color: Color(0xFF4C554F),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppTheme.teal.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppTheme.teal.withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: Text(
-                        'This pairing code securely shares your Device ID and 256-bit key for HMAC-SHA256 + TOTP signed SMS commands and optional AES-256-GCM end-to-end cloud encryption. Only share it with your authorized guardian.',
-                        style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
-                      ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      'This code transfers your device ID and 256-bit key for HMAC-SHA256 + TOTP signed SMS commands and optional AES-256-GCM cloud encryption. Share only with your authorized guardian.',
+                      style: theme.textTheme.bodySmall,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     FilledButton.icon(
                       onPressed: encoded.isEmpty
                           ? null
@@ -99,16 +93,16 @@ class QrPairingScreen extends StatelessWidget {
                                 ),
                               );
                             },
-                      icon: const Icon(Icons.copy_rounded),
-                      label: const Text('Copy Secure Pairing Code'),
+                      icon: const Icon(Icons.copy_rounded, size: 18),
+                      label: const Text('Copy pairing code'),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.sm),
                     OutlinedButton.icon(
                       onPressed: () async {
                         await controller.rotateSharedSecret();
                       },
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Rotate 256-bit Shared Key'),
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: const Text('Rotate 256-bit key'),
                     ),
                   ],
                 ),

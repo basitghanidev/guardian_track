@@ -14,14 +14,15 @@ class BatteryIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final valid = level >= 0 && level <= 100;
     final color = !valid
-        ? Colors.blueGrey
+        ? p.inkMuted
         : level <= 20
-            ? AppTheme.danger
+            ? p.danger
             : level <= 40
-                ? AppTheme.amber
-                : AppTheme.success;
+                ? p.offline
+                : p.online;
 
     final icon = !valid
         ? Icons.battery_unknown_rounded
@@ -37,45 +38,21 @@ class BatteryIndicator extends StatelessWidget {
 
     final text = valid ? '$level%' : 'N/A';
 
-    if (compact) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 3),
-          Text(
-            text,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: color,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: compact ? 16 : 18, color: color),
+        const SizedBox(width: 3),
+        Text(
+          text,
+          style: AppTypography.numeric(
+            Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+            fontWeight: FontWeight.w600,
+            fontSize: compact ? 12 : 13,
+            color: p.ink,
           ),
-        ],
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 5),
-          Text(
-            text,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: color,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

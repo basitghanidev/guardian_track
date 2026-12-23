@@ -27,119 +27,119 @@ class HistoryTimelineScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text('$deviceName • History')),
+      appBar: AppBar(title: Text('$deviceName history')),
       body: history.isEmpty
           ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.route_rounded,
-                      size: 56,
-                      color: theme.colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.4),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'No location history yet',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.x2l),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.route_outlined, size: 36, color: p.inkMuted),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        'No location history yet',
+                        style: theme.textTheme.titleMedium,
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Online sync points and offline SMS fixes will appear here.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Online sync points and offline SMS fixes will appear here once received.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             )
           : Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: history.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final item = history[index];
-                    final badgeType = switch (item.source) {
-                      'sms' => ConnectionBadgeType.sms,
-                      'sos' => ConnectionBadgeType.sos,
-                      _ => ConnectionBadgeType.online,
-                    };
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: ListView(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: p.surface,
+                        borderRadius: AppRadii.mdAll,
+                        border: Border.all(color: p.border),
+                      ),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < history.length; i++) ...[
+                            if (i > 0) Divider(height: 1, color: p.border),
+                            Builder(
+                              builder: (ctx) {
+                                final item = history[i];
+                                final badgeType = switch (item.source) {
+                                  'sms' => ConnectionBadgeType.sms,
+                                  'sos' => ConnectionBadgeType.sos,
+                                  _ => ConnectionBadgeType.online,
+                                };
 
-                    return Card(
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: (item.source == 'sos'
-                                  ? AppTheme.danger
-                                  : item.source == 'sms'
-                                      ? AppTheme.sky
-                                      : AppTheme.teal)
-                              .withValues(alpha: 0.14),
-                          child: Icon(
-                            item.source == 'sms'
-                                ? Icons.sms_rounded
-                                : item.source == 'sos'
-                                    ? Icons.sos_rounded
-                                    : Icons.location_on_rounded,
-                            color: item.source == 'sos'
-                                ? AppTheme.danger
-                                : item.source == 'sms'
-                                    ? AppTheme.sky
-                                    : AppTheme.teal,
-                            size: 20,
-                          ),
-                        ),
-                        title: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '${item.latitude.toStringAsFixed(5)}, ${item.longitude.toStringAsFixed(5)}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            BatteryIndicator(
-                              level: item.batteryLevel,
-                              compact: true,
+                                return ListTile(
+                                  title: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          '${item.latitude.toStringAsFixed(5)}, ${item.longitude.toStringAsFixed(5)}',
+                                          style: AppTypography.numeric(
+                                            theme.textTheme.titleSmall ??
+                                                const TextStyle(),
+                                            color: p.ink,
+                                          ),
+                                        ),
+                                      ),
+                                      BatteryIndicator(
+                                        level: item.batteryLevel,
+                                        compact: true,
+                                      ),
+                                    ],
+                                  ),
+                                  subtitle: Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Wrap(
+                                      spacing: AppSpacing.sm,
+                                      runSpacing: AppSpacing.xs,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        StatusBadge(type: badgeType),
+                                        Text(
+                                          '${TimeFormatter.clock(item.timestamp)}, ±${item.accuracy.toStringAsFixed(0)} m',
+                                          style: AppTypography.numeric(
+                                            theme.textTheme.bodySmall ??
+                                                const TextStyle(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  trailing: IconButton(
+                                    tooltip: 'Open in external maps',
+                                    icon: const Icon(
+                                      Icons.open_in_new_rounded,
+                                      size: 18,
+                                    ),
+                                    onPressed: () => _openMaps(
+                                      item.latitude,
+                                      item.longitude,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ],
-                        ),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              StatusBadge(type: badgeType),
-                              Text(
-                                '${TimeFormatter.clock(item.timestamp)} • ±${item.accuracy.toStringAsFixed(0)}m',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        trailing: IconButton(
-                          tooltip: 'Open in Maps',
-                          icon: const Icon(Icons.open_in_new_rounded),
-                          onPressed: () =>
-                              _openMaps(item.latitude, item.longitude),
-                        ),
+                        ],
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
               ),
             ),
