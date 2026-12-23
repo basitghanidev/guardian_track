@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OWASP MASVS-STORAGE: Exclude sensitive location DB and secrets from Android Auto Backup (API <= 30). -->
+<full-backup-content>
+    <exclude domain="database" path="guardian_track.db" />
+    <exclude domain="database" path="guardian_track.db-journal" />
+    <exclude domain="database" path="guardian_track.db-wal" />
+    <exclude domain="database" path="guardian_track.db-shm" />
+    <exclude domain="sharedpref" path="FlutterSharedPreferences.xml" />
+</full-backup-content>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle radar ring -->
+    <path
+        android:pathData="M54,54m-29,0a29,29 0,1 1,58 0a29,29 0,1 1,-58 0"
+        android:strokeWidth="2"
+        android:strokeColor="#2DD4BF"
+        android:strokeAlpha="0.45" />
+    <!-- Protective shield outline -->
+    <path
+        android:fillColor="#0D9488"
+        android:pathData="M54,24 L76,32 L76,50 C76,66 66,77 54,84 C42,77 32,66 32,50 L32,32 Z" />
+    <!-- Inner shield highlight -->
+    <path
+        android:fillColor="#14B8A6"
+        android:pathData="M54,29 L71,35.5 L71,50 C71,62.5 63,71.5 54,77.5 C45,71.5 37,62.5 37,50 L37,35.5 Z" />
+    <!-- Location pin inside shield -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,39 C47.9,39 43,43.9 43,50 C43,58.2 54,68.5 54,68.5 C54,68.5 65,58.2 65,50 C65,43.9 60.1,39 54,39 Z" />
+    <!-- Pin center dot -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M54,50m-4.2,0a4.2,4.2 0,1 1,8.4 0a4.2,4.2 0,1 1,-8.4 0" />
+</vector>
