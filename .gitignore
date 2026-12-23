@@ -48,3 +48,6 @@ firebase-debug.log
 firestore-debug.log
 *.env
 .env.*
+
+# Local-only social / showcase assets
+assets/showcase/

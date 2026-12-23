@@ -57,16 +57,6 @@
 
 ---
 
-## Showcase Gallery
-
-| LinkedIn / Social Post | Mobile App UI Preview |
-| :---: | :---: |
-| ![GuardianTrack LinkedIn Post](assets/showcase/linkedin_post.png) | ![GuardianTrack Mobile UI Preview](assets/showcase/project_preview.png) |
-
-![GuardianTrack Web Command Viewer Preview](assets/showcase/website_preview.png)
-
----
-
 ## Live Web Viewer (GitHub Pages)
 The Parent / Viewer Command Dashboard is deployed automatically via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
 - **URL:** `https://basitghanidev.github.io/guardian_track/`
