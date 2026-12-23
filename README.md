@@ -40,7 +40,7 @@
   - **Vivo / Funtouch OS Setup Wizard:** direct Android intent buttons for *Allow Restricted Settings*, Battery Optimization exemption, Vivo iManager Autostart, and Recent Apps lock guidance.
 - **Parent / Viewer Mode (Android & Web):**
   - Desktop command-center split view & responsive mobile layout.
-  - **OpenStreetMap + 4 Free Map Layers:** `Street`, `Dark` (CartoDB Dark Matter), `Minimal`, and `Terrain`.
+  - **OpenStreetMap + 4 Free Keyless Map Layers:** `Street`, `Dark` (matte filtered OSM), `Satellite` (Esri World Imagery), and `Terrain` (OpenTopoMap).
   - **Animated pulsing live marker**, accuracy circle, double-glow route polyline, and floating glass HUD card.
   - **Route Playback Scrubber:** animate historical movement step-by-step with speed (`km/h`), distance (`km`), and timestamp.
   - **Timeline & CSV Export:** filter by `All` / `GPS` / `SMS` / `SOS`, click any point to fly the map, and copy full route CSV.
@@ -60,7 +60,7 @@
 ## Live Web Viewer (GitHub Pages)
 The Parent / Viewer Command Dashboard is deployed automatically via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
 - **URL:** `https://basitghanidev.github.io/guardian_track/`
-- Works immediately with the **2-device interactive Demo Fleet**, **Route Playback**, **4 map layers (Street / Dark / Minimal / Terrain)**, **CSV export**, and **Paste `LOC:` SMS Reply**.
+- Works immediately with the **2-device interactive Demo Fleet**, **Route Playback**, **4 keyless map layers (Street / Dark / Satellite / Terrain)**, **CSV export**, and **Paste `LOC:` SMS Reply**.
 - To connect live Firestore cloud sync on GitHub Pages, add the 6 `FIREBASE_WEB_*` values under **Repository Settings → Secrets and variables → Actions**.
 
 ---

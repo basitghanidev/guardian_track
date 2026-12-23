@@ -2,26 +2,44 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 
+/// Free, keyless map tile layers (no Carto/Google/Mapbox API keys required).
 enum MapLayerStyle {
-  standard('Street', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+  standard(
+    'Street',
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    false,
+  ),
   dark(
     'Dark',
-    'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    true,
   ),
-  light(
-    'Minimal',
-    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+  satellite(
+    'Satellite',
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    false,
   ),
-  topo('Terrain', 'https://tile.opentopomap.org/{z}/{x}/{y}.png');
+  topo(
+    'Terrain',
+    'https://tile.opentopomap.org/{z}/{x}/{y}.png',
+    false,
+  );
 
-  const MapLayerStyle(this.label, this.urlTemplate);
+  const MapLayerStyle(this.label, this.urlTemplate, this.applyDarkFilter);
   final String label;
   final String urlTemplate;
+  final bool applyDarkFilter;
 
-  List<String> get subdomains => switch (this) {
-        MapLayerStyle.dark || MapLayerStyle.light => const ['a', 'b', 'c', 'd'],
-        _ => const [],
-      };
+  List<String> get subdomains => const [];
+
+  /// Transforms standard OSM tiles into a matte dark cartographic layer
+  /// matching the Precision Field Instrument dark palette (#0E1110).
+  static const ColorFilter darkTileFilter = ColorFilter.matrix(<double>[
+    -0.82, 0.00, 0.00, 0.00, 224.0,
+    0.00, -0.78, 0.00, 0.00, 224.0,
+    0.00, 0.00, -0.80, 0.00, 224.0,
+    0.00, 0.00, 0.00, 1.00, 0.00,
+  ]);
 }
 
 /// Single focal motion element on the map: pulsing radar ring for the live pin.

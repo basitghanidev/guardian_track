@@ -314,6 +314,12 @@ class _ViewerDashboardScreenState extends State<ViewerDashboardScreen> {
               urlTemplate: activeLayer.urlTemplate,
               subdomains: activeLayer.subdomains,
               userAgentPackageName: AppConstants.osmUserAgentPackage,
+              tileBuilder: activeLayer.applyDarkFilter
+                  ? (context, tileWidget, tile) => ColorFiltered(
+                        colorFilter: MapLayerStyle.darkTileFilter,
+                        child: tileWidget,
+                      )
+                  : null,
             ),
             if (routePoints.length >= 2)
               PolylineLayer(
